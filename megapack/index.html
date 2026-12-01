@@ -98,6 +98,16 @@ svg{display:block}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .4s}
 .cbody .btn{margin-top:auto}
 .hfoot{margin-top:40px;text-align:center;font-size:13px;color:var(--muted)}
+/* Extras: los que no compró van con candado */
+.osub{color:var(--muted);margin:-4px 0 14px;font-size:15px;max-width:640px}
+.ccard.locked{border-style:dashed}
+.ccard.locked .cover{aspect-ratio:auto;min-height:150px;background:radial-gradient(120% 140% at 100% 0%,#3B3220 0%,#162420 62%)}
+.ccard.locked .cover h3{font-size:22px;line-height:1.12;padding-right:40px}
+.cmeta .price{color:var(--accent-text);font-size:16px}
+.onote{font-size:13px;color:var(--muted);text-align:center;line-height:1.35}
+.onote b{color:var(--ink);overflow-wrap:anywhere}
+.btn svg.i{width:19px;height:19px;flex:none}
+.dl{min-height:46px}
 
 /* ---------- Aula (reproductor + lista) ---------- */
 .aula{display:grid;grid-template-columns:minmax(0,1fr) var(--side-w)}
@@ -111,7 +121,8 @@ svg{display:block}
 .player .loading span{display:block;width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#E5BE60;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .player .shield{position:absolute;top:0;right:0;width:84px;height:68px;z-index:2}
-.reload{margin-top:8px;font-size:14px;color:var(--muted);text-align:right}
+.under{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:10px}
+.reload{font-size:14px;color:var(--muted);text-align:right;margin-left:auto}
 .reload button{color:var(--accent-text);font-weight:700;text-decoration:underline;font-size:14px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .chip{font-size:13px;font-weight:700;padding:6px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
@@ -219,7 +230,7 @@ svg{display:block}
   .stage{padding:0 0 50px}
   .player{border-radius:0;box-shadow:none}
   .player.pdf{height:72vh}
-  .reload{padding:0 16px}
+  .under{padding:0 16px}
   .info{padding:0 16px}
   .ltitle{font-size:23px}
   .actions{grid-template-columns:1fr 1fr;grid-template-areas:"done done" "prev next"}
@@ -228,6 +239,8 @@ svg{display:block}
   .next{grid-area:next}
   .actions .btn{width:100%;padding:0 12px}
   .home{padding:20px 14px 50px}
+  .dl{width:100%}
+  .reload{margin-left:0;width:100%}
   .hello h1{font-size:24px}
   .cover h3{font-size:24px}
   .hide-sm{display:none!important}
@@ -297,6 +310,11 @@ svg{display:block}
     </button>
     <div class="htitle">Tus cursos</div>
     <div class="grid" id="courses"></div>
+    <section id="offersBox" hidden aria-labelledby="offersT">
+      <div class="htitle" id="offersT">Sumá a tu aprendizaje</div>
+      <p class="osub">Material extra del profe que todavía no tenés. Si lo querés, lo sumás en un minuto y se desbloquea acá mismo.</p>
+      <div class="grid" id="offers"></div>
+    </section>
     <div class="hfoot">Universo Musical · Escuela de música para toda la familia</div>
   </main>
 
@@ -309,7 +327,10 @@ svg{display:block}
           <iframe id="frame" title="Clase" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           <div class="shield" aria-hidden="true"></div>
         </div>
-        <div class="reload">¿No carga? <button type="button" id="reloadBtn">Volver a cargar</button></div>
+        <div class="under">
+          <a class="btn primary dl" id="dlBtn" hidden target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Descargar PDF</a>
+          <div class="reload">¿No carga? <button type="button" id="reloadBtn">Volver a cargar</button></div>
+        </div>
         <div class="info">
           <div class="chips"><span class="chip gold" id="lCount"></span><span class="chip" id="lMod"></span></div>
           <h1 class="ltitle" id="lTitle"></h1>
@@ -380,11 +401,15 @@ const ICON = {
   sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
   moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
   drum:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="21" rx="15" ry="5"/><path d="M9 21v12c0 2.8 6.7 5 15 5s15-2.2 15-5V21"/><path d="M13 25.5l5 10M20 26.8l3 10.6M28 26.8l-3 10.6M35 25.5l-5 10"/><path d="M30 5l-6 13M40 8l-12 11"/></svg>',
-  gift:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 12h36v6H6zM24 12v28M24 12c-3-6-12-6-10 0M24 12c3-6 12-6 10 0"/></svg>'
+  gift:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 12h36v6H6zM24 12v28M24 12c-3-6-12-6-10 0M24 12c3-6 12-6 10 0"/></svg>',
+  book:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13c-4-3-10-4-16-3v26c6-1 12 0 16 3 4-3 10-4 16-3V10c-6-1-12 0-16 3z"/><path d="M24 13v26"/></svg>',
+  lock:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="20" rx="4"/><path d="M16 21v-5a8 8 0 0 1 16 0v5"/><path d="M24 29v5"/></svg>',
+  unlock:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/></svg>'
 };
 
 /* ===================== Estado ===================== */
 let sb = null, D = null, userEmail = '', started = false;
+let BASE = [], OFERTAS = [], OWNED = new Set();   // cursos del pack, extras a la venta, extras que ya tiene
 let done = new Set(load('hechas_'+APP, []));
 const IDX = {};          // id de clase -> {c, m, l, i, total}
 const ORDER = {};        // id de curso -> [clases en orden]
@@ -459,6 +484,7 @@ $('#buyLink').href = TIENDA;
 
 /* ===================== Carga del curso ===================== */
 function index(){
+  Object.keys(IDX).forEach(k => delete IDX[k]); Object.keys(ORDER).forEach(k => delete ORDER[k]);
   D.cursos.forEach(c => {
     const list = []; let i = 0;
     c.modulos.forEach(m => m.lecciones.forEach(l => { list.push(l.id); IDX[l.id] = { c, m, l, i: i++ }; }));
@@ -481,14 +507,64 @@ async function boot(email){
     return;
   }
   if(!data || !data.datos){ $('#emailNo').textContent = userEmail; showGate('gNo'); return; }
-  D = data.datos; index(); started = true;
+  D = data.datos;
+  BASE = (D.cursos || []).slice();
+  OFERTAS = Array.isArray(D.ofertas) ? D.ofertas.filter(o => o && o.app && o.checkout) : [];
+  OWNED = new Set();
+  await refreshExtras(true);
+  started = true;
   const pr = await sb.from('progreso').select('leccion').eq('app', APP);
   if(!pr.error && pr.data){ done = new Set(pr.data.map(r => r.leccion).filter(id => IDX[id])); store('hechas_'+APP, [...done]); }
   $('#gate').hidden = true; $('#app').hidden = false;
   const ini = (userEmail[0] || '?');
   $('#avatarBtn').textContent = ini; $('#mAvatar').textContent = ini; $('#mEmail').textContent = userEmail;
   route();
+  if(Date.now() - load('compra_en_curso', 0) < 30*60*1000) startWatch();
 }
+
+/* ===================== Extras (upsells): con candado hasta que los compra ===================== */
+const precio = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' pesos';
+const buyUrl = o => o.checkout + (o.checkout.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(userEmail);
+/* Pide el contenido de los extras: Supabase solo devuelve los que este correo compró */
+async function refreshExtras(silent){
+  let rows = [];
+  if(OFERTAS.length){
+    rows = null;
+    try{
+      const r = await sb.from('app_contenido').select('app,datos').in('app', OFERTAS.map(o => o.app));
+      if(!r.error) rows = r.data || [];
+    }catch(e){}
+  }
+  if(rows === null){ if(!Object.keys(ORDER).length){ D.cursos = BASE.slice(); index(); } return []; }
+  const got = new Map(rows.filter(r => r && r.datos && Array.isArray(r.datos.modulos) && r.datos.modulos.length).map(r => [r.app, r.datos]));
+  const nuevos = OFERTAS.filter(o => got.has(o.app) && !OWNED.has(o.app));
+  OWNED = new Set(got.keys());
+  D.cursos = BASE.concat(OFERTAS.filter(o => got.has(o.app)).map(o => Object.assign({}, got.get(o.app), { id: o.app, extra: true })));
+  index();
+  if(!silent && nuevos.length){
+    try{ localStorage.removeItem('mp_compra_en_curso'); }catch(e){}
+    toast('¡Listo! Ya tenés ' + nuevos.map(o => o.corto || o.titulo).join(' y ') + ' en tu aula 🎉');
+    if(cur.c) renderSide(false); else showHome();
+  }
+  return nuevos;
+}
+/* Cuando vuelve del pago (o mientras paga en otra pestaña), mira si ya se habilitó */
+let lastCheck = 0, watchT = null, watchUntil = 0;
+function recheck(){
+  if(!started || !OFERTAS.length || OWNED.size >= OFERTAS.length) return;
+  const now = Date.now(); if(now - lastCheck < 4000) return;
+  lastCheck = now; refreshExtras(false);
+}
+function startWatch(){
+  watchUntil = Date.now() + 30*60*1000;
+  if(watchT) return;
+  watchT = setInterval(() => {
+    if(Date.now() > watchUntil || !started || OWNED.size >= OFERTAS.length){ clearInterval(watchT); watchT = null; return; }
+    if(document.visibilityState === 'visible') recheck();
+  }, 7000);
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') recheck(); });
+window.addEventListener('focus', recheck);
 
 /* ===================== Navegación (#/ , #/c/curso , #/c/curso/clase) ===================== */
 window.addEventListener('hashchange', () => { if(started) route(); });
@@ -522,17 +598,27 @@ function showHome(){
   $('#resume').hidden = !t;
   if(t){ $('#resumeK').textContent = kicker + ' · ' + t.c.titulo; $('#resumeT').textContent = t.l.titulo; $('#resume').onclick = () => go('#/c/'+t.c.id+'/'+t.l.id); }
   $('#courses').innerHTML = D.cursos.map(c => {
-    const s = courseStats(c.id), bono = c.id==='bonos';
+    const s = courseStats(c.id), bono = c.id==='bonos', extra = !!c.extra;
     const label = s.n===0 ? 'Empezar' : (s.n===s.t ? 'Repasar' : 'Continuar');
-    const qty = bono ? s.t + (s.t===1 ? ' material' : ' materiales') : s.t + ' clases · ' + c.modulos.length + ' módulos';
+    const qty = (bono || extra) ? s.t + (s.t===1 ? ' material' : ' materiales') : s.t + ' clases · ' + c.modulos.length + ' módulos';
     return `<article class="ccard">
-      <div class="cover"><span class="ico">${bono ? ICON.gift : ICON.drum}</span><small>${bono ? 'Regalo' : 'Curso'}</small><h3>${esc(c.titulo)}</h3></div>
+      <div class="cover"><span class="ico">${bono ? ICON.gift : (extra ? ICON.book : ICON.drum)}</span><small>${bono ? 'Regalo' : (extra ? 'Extra' : 'Curso')}</small><h3>${esc(c.titulo)}</h3></div>
       <div class="cbody"><p>${esc(c.bajada||'')}</p>
         <div class="cmeta"><span>${qty}</span><span>${s.pct}%</span></div>
         <div class="bar" aria-hidden="true"><i style="width:${s.pct}%"></i></div>
         <button class="btn ${s.n===s.t ? '' : 'primary'} block" data-c="${esc(c.id)}">${label}</button></div></article>`;
   }).join('');
   $('#courses').querySelectorAll('button[data-c]').forEach(b => b.onclick = () => go('#/c/'+b.dataset.c));
+  // Extras que todavía no tiene: con candado y botón al checkout de ese producto (con su correo ya escrito)
+  const locked = OFERTAS.filter(o => !OWNED.has(o.app));
+  $('#offersBox').hidden = !locked.length;
+  $('#offers').innerHTML = locked.map(o => `<article class="ccard locked">
+      <div class="cover"><span class="ico">${ICON.lock}</span><small>Extra · Bloqueado</small><h3>${esc(o.titulo)}</h3></div>
+      <div class="cbody"><p>${esc(o.bajada||'')}</p>
+        <div class="cmeta"><span>${esc(o.incluye||'Material extra')}</span><span class="price">${precio(o.precio)}</span></div>
+        <a class="btn primary block" href="${esc(buyUrl(o))}" target="_blank" rel="noopener" data-o="${esc(o.app)}">${ICON.unlock}Desbloquear</a>
+        <p class="onote">Pagás con tu correo <b>${esc(userEmail)}</b> (ya va escrito) y se habilita solo acá.</p></div></article>`).join('');
+  $('#offers').querySelectorAll('a[data-o]').forEach(a => a.addEventListener('click', () => { store('compra_en_curso', Date.now()); startWatch(); }));
   window.scrollTo(0,0);
 }
 
@@ -556,11 +642,14 @@ function showLesson(id){
   $('#hKicker').textContent = 'MegaPack Folclórico'; $('#hTitle').textContent = c.titulo;
   document.title = l.titulo + ' · ' + c.titulo;
   setFrame(l);
-  const pdf = l.tipo === 'pdf';
-  $('#lCount').textContent = (c.id==='bonos' ? 'Material ' : 'Clase ') + (t.i+1) + ' de ' + t.total;
+  const pdf = l.tipo === 'pdf', material = c.id==='bonos' || !!c.extra;
+  $('#lCount').textContent = (material ? 'Material ' : 'Clase ') + (t.i+1) + ' de ' + t.total;
   $('#lMod').textContent = m.titulo;
   $('#lTitle').textContent = l.titulo;
-  $('#lSub').textContent = pdf ? 'Material en PDF para leer desde acá.' : c.titulo + ' · con el profe ' + (D.profe || 'Fran Spinetti');
+  $('#lSub').textContent = pdf ? 'Material en PDF: leelo acá o descargalo para tenerlo siempre.' : c.titulo + ' · con el profe ' + (D.profe || 'Fran Spinetti');
+  const dl = $('#dlBtn'); dl.hidden = !pdf;
+  if(pdf) dl.href = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(l.drive);
+  else dl.removeAttribute('href');
   const list = ORDER[c.id], k = t.i;
   $('#prevBtn').disabled = k === 0;
   const nextId = list[k+1];
@@ -568,7 +657,7 @@ function showLesson(id){
   $('#nextCard').hidden = !nextId; $('#endCard').hidden = !!nextId;
   if(nextId){ $('#nextT').textContent = IDX[nextId].l.titulo; }
   else {
-    const others = D.cursos.filter(x => x.id !== c.id && x.id !== 'bonos' && courseStats(x.id).n < courseStats(x.id).t);
+    const others = D.cursos.filter(x => x.id !== c.id && x.id !== 'bonos' && !x.extra && courseStats(x.id).n < courseStats(x.id).t);
     $('#endP').textContent = others.length ? 'Cuando quieras, seguí con ' + others[0].titulo + '.' : 'Repasá las clases cuando quieras.';
   }
   if(changedCourse){ openMods = new Set([m.id]); query = ''; $('#q').value = ''; }
@@ -577,9 +666,9 @@ function showLesson(id){
   if(window.innerWidth < 1024) window.scrollTo({ top: 0 });
 }
 function renderDone(){
-  const isDone = done.has(cur.l);
+  const isDone = done.has(cur.l), isPdf = !!(IDX[cur.l] && IDX[cur.l].l.tipo === 'pdf');
   $('#doneBtn').classList.toggle('is-done', isDone);
-  $('#doneTxt').textContent = isDone ? 'Clase terminada' : 'Marcar como terminada';
+  $('#doneTxt').textContent = isDone ? (isPdf ? 'Leído' : 'Clase terminada') : (isPdf ? 'Marcar como leído' : 'Marcar como terminada');
   $('#doneBtn').setAttribute('aria-pressed', isDone);
   $('#doneBtn').title = isDone ? 'Tocá de nuevo si querés desmarcarla' : '';
   $('#nextBtn').classList.toggle('primary', isDone && !$('#nextBtn').disabled);
@@ -602,7 +691,7 @@ async function toggleDone(id){
     const t = IDX[id]; const modIds = t.m.lecciones.map(x => x.id);
     if(ORDER[t.c.id].every(x => done.has(x))) toast('¡Terminaste ' + t.c.titulo + '! 🎉');
     else if(modIds.every(x => done.has(x))) toast('¡Módulo "' + t.m.titulo + '" completo! 👏');
-    else toast('¡Bien! Clase terminada ✓');
+    else toast(t.l.tipo === 'pdf' ? '¡Bien! Material leído ✓' : '¡Bien! Clase terminada ✓');
   }
   const req = was
     ? sb.from('progreso').delete().eq('app', APP).eq('leccion', id)
@@ -619,9 +708,12 @@ async function toggleDone(id){
 function renderSide(scroll){
   if(!cur.c) return;
   const c = D.cursos.find(x => x.id === cur.c);
-  $('#sCount').textContent = c.titulo + ' · ' + ORDER[c.id].length + (c.id==='bonos' ? ' materiales' : ' clases');
+  if(!c) return;
+  const mat = c.id==='bonos' || !!c.extra, unit = n => mat ? (n===1 ? 'material' : 'materiales') : (n===1 ? 'clase' : 'clases');
+  $('#sCount').textContent = c.titulo + ' · ' + ORDER[c.id].length + ' ' + unit(ORDER[c.id].length);
   $('#tabs').innerHTML = D.cursos.map(x => `<button class="tab ${x.id===c.id?'on':''}" role="tab" aria-selected="${x.id===c.id}" data-c="${esc(x.id)}">${esc(x.titulo)}</button>`).join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { if(b.dataset.c !== cur.c) go('#/c/'+b.dataset.c); });
+  const onTab = $('#tabs .tab.on'); if(onTab) $('#tabs').scrollLeft = Math.max(0, onTab.offsetLeft - $('#tabs').offsetLeft - 16);
   const q = norm(query.trim());
   let html = '', any = false;
   c.modulos.forEach((m, mi) => {
@@ -631,7 +723,7 @@ function renderSide(scroll){
     const isCur = m.lecciones.some(l => l.id === cur.l), open = q || openMods.has(m.id);
     html += `<div class="mod ${open?'open':''} ${isCur?'cur':''} ${full?'full':''}" data-m="${esc(m.id)}">
       <button class="mod-h" aria-expanded="${!!open}"><span class="num">${full ? ICON.check.replace('<svg','<svg width="15" height="15"') : String(mi+1).padStart(2,'0')}</span>
-      <span><b>${esc(m.titulo)}</b><small>${n}/${m.lecciones.length} ${m.lecciones.length===1?'clase':'clases'}</small></span>${ICON.chev}</button>
+      <span><b>${esc(m.titulo)}</b><small>${n}/${m.lecciones.length} ${unit(m.lecciones.length)}</small></span>${ICON.chev}</button>
       <div class="lessons">${ls.map(l => {
         const d = done.has(l.id), isC = l.id === cur.l;
         return `<button class="les ${d?'done':''} ${isC?'cur':''}" data-l="${esc(l.id)}" ${isC?'aria-current="true"':''}><span class="st">${d ? ICON.check : (isC ? ICON.play : (l.tipo==='pdf' ? ICON.doc : ''))}</span><span>${esc(l.titulo)}</span>${l.tipo==='pdf'?'<span class="tag">PDF</span>':''}</button>`;
@@ -678,8 +770,8 @@ document.addEventListener('click', e => { if(!$('#menu').hidden && !$('#menu').c
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeMenu(); closeSide(); } });
 $('#logout').onclick = async () => {
   try{ await sb.auth.signOut(); }catch(e){}
-  started = false; D = null; stopVideo(); closeMenu();
-  try{ Object.keys(localStorage).filter(k => k.startsWith('mp_hechas_') || k.startsWith('mp_ultima_')).forEach(k => localStorage.removeItem(k)); }catch(e){}
+  started = false; D = null; BASE = []; OFERTAS = []; OWNED = new Set(); stopVideo(); closeMenu();
+  try{ Object.keys(localStorage).filter(k => k.startsWith('mp_hechas_') || k.startsWith('mp_ultima_') || k === 'mp_compra_en_curso').forEach(k => localStorage.removeItem(k)); }catch(e){}
   done = new Set(); history.replaceState(null, '', location.pathname);
   $('#email').value = ''; showGate('gEmail');
 };
