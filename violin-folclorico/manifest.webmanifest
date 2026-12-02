@@ -1,0 +1,25 @@
+{
+ "name": "Violín Folclórico · Universo Musical",
+ "short_name": "Violín",
+ "description": "Aula de Violín Folclórico: desde cero con Julián Callaú.",
+ "lang": "es-AR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F7F3EA",
+ "theme_color": "#092321",
+ "icons": [
+  {
+   "src": "img/um-emblema-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "img/um-emblema-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
