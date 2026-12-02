@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aula · Guitarra Eléctrica</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F7F3EA">
+<link rel="icon" type="image/png" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eléctrica">
+<script>
+/* Tema antes de pintar, para que no parpadee */
+(function(){var t=null;try{t=localStorage.getItem('mp_tema')}catch(e){}
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+/* ===== Universo Musical · manual de marca: dorado #B78327, dorado claro #E5BE60, verde profundo #092321, marfil #F7F3EA ===== */
+:root{--gold:#B78327;--gold2:#E5BE60;--green:#092321;--ivory:#F7F3EA;--font:Arial,"Helvetica Neue",Helvetica,sans-serif;--hdr-h:60px;--side-w:390px}
+[data-theme=light]{--bg:#F7F3EA;--surface:#FFFFFF;--surface2:#FBF8F1;--ink:#092321;--muted:#55645F;--line:#E6DDCA;--accent:#B78327;--accent-ink:#092321;--accent-soft:#F4E9CC;--accent-text:#8A6118;--hdr:rgba(255,255,255,.92);--shadow:0 1px 2px rgba(9,35,33,.06),0 10px 30px rgba(9,35,33,.07);--cover1:#092321;--cover2:#123A35}
+[data-theme=dark]{--bg:#061A18;--surface:#0C2724;--surface2:#10302C;--ink:#F3EEE2;--muted:#9FB0AA;--line:#1D3E39;--accent:#E5BE60;--accent-ink:#092321;--accent-soft:rgba(229,190,96,.13);--accent-text:#E5BE60;--hdr:rgba(6,26,24,.92);--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.3);--cover1:#0E322E;--cover2:#164842}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:var(--accent-text)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+svg{display:block}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-weight:700;font-size:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .08s,background .2s,border-color .2s;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.block{width:100%}
+.ibtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--surface);flex:none}
+.ibtn.on{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.ibtn svg{width:20px;height:20px}
+
+/* ---------- Entrada (correo + código) ---------- */
+#gate{min-height:100vh;display:grid;place-items:center;padding:28px 18px}
+.gcard{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:26px 22px 22px;text-align:center}
+.glogo{width:190px;height:190px;margin:-6px auto 6px;background:#fff;border-radius:18px;padding:6px}
+.glogo img{width:100%;height:100%;object-fit:contain;display:block}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-text)}
+.gcard h1{font-size:25px;line-height:1.15;margin:6px 0 8px}
+.gcard p{color:var(--muted);font-size:16px}
+.gcard .gsub{font-size:15px;margin:-4px 0 10px}
+.inp{width:100%;height:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:18px;padding:0 16px;margin:18px 0 12px}
+.inp:focus{outline:none;border-color:var(--accent)}
+.inp.code{letter-spacing:.35em;text-align:center;font-size:26px;font-weight:700}
+.gmsg{min-height:22px;margin-top:12px;font-size:15px;color:var(--muted)}
+.gmsg.err{color:#C24A35}
+[data-theme=dark] .gmsg.err{color:#F08A75}
+.glinks{margin-top:14px;font-size:15px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.glinks a{font-weight:700}
+.gfoot{margin-top:18px;font-size:13px;color:var(--muted)}
+
+/* ---------- Encabezado ---------- */
+.top{position:sticky;top:0;z-index:30;height:var(--hdr-h);display:flex;align-items:center;gap:10px;padding:0 14px;padding-top:env(safe-area-inset-top);height:calc(var(--hdr-h) + env(safe-area-inset-top));background:var(--hdr);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.emblem{width:34px;height:34px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 1px var(--line)}
+.btitle{min-width:0}
+.btitle small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btitle b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--accent);color:var(--accent-ink);flex:none;text-transform:uppercase}
+
+/* ---------- Inicio (mis cursos) ---------- */
+.home{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+.hello h1{font-size:28px;line-height:1.15}
+.hello p{color:var(--muted);margin-top:6px;max-width:620px}
+.resume{margin-top:20px;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);text-align:left;width:100%}
+.resume .play{width:54px;height:54px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.resume .play svg{width:22px;height:22px}
+.resume small{display:block;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.resume b{display:block;font-size:17px;line-height:1.25;margin-top:2px}
+.resume .go{margin-left:auto;color:var(--accent-text);font-weight:700;white-space:nowrap;font-size:15px}
+.htitle{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:30px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;text-align:left}
+.cover{position:relative;aspect-ratio:16/8;background:radial-gradient(120% 140% at 100% 0%,var(--cover2) 0%,var(--cover1) 60%);color:#F7F3EA;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.cover::before,.cover::after{content:"";position:absolute;border:1.5px solid rgba(229,190,96,.35);border-radius:50%}
+.cover::before{width:190px;height:190px;right:-60px;top:-70px}
+.cover::after{width:120px;height:120px;right:-25px;top:-35px;border-color:rgba(229,190,96,.22)}
+.cover .ico{position:absolute;right:16px;top:14px;width:46px;height:46px;color:#E5BE60}
+.cover small{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E5BE60}
+.cover h3{font-size:26px;line-height:1.05;margin-top:2px}
+.cbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cbody p{color:var(--muted);font-size:15px;line-height:1.4}
+.cmeta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .4s}
+.cbody .btn{margin-top:auto}
+.hfoot{margin-top:40px;text-align:center;font-size:13px;color:var(--muted)}
+/* Extras: los que no compró van con candado */
+.osub{color:var(--muted);margin:-4px 0 14px;font-size:15px;max-width:640px}
+.ccard.locked{border-style:dashed}
+.ccard.locked .cover{aspect-ratio:auto;min-height:150px;background:radial-gradient(120% 140% at 100% 0%,#3B3220 0%,#162420 62%)}
+.ccard.locked .cover h3{font-size:22px;line-height:1.12;padding-right:40px}
+.cmeta .price{color:var(--accent-text);font-size:16px}
+.onote{font-size:13px;color:var(--muted);text-align:center;line-height:1.35}
+.onote b{color:var(--ink);overflow-wrap:anywhere}
+.btn svg.i{width:19px;height:19px;flex:none}
+.dl{min-height:46px}
+
+/* ---------- Aula (reproductor + lista) ---------- */
+.aula{display:grid;grid-template-columns:minmax(0,1fr) var(--side-w)}
+.aula.noside{grid-template-columns:minmax(0,1fr) 0}
+.stage{min-width:0;padding:22px 26px 60px}
+.stage-in{max-width:980px;margin:0 auto}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.player.pdf{aspect-ratio:auto;height:min(78vh,900px);background:#525659}
+.player.audio{aspect-ratio:auto;height:220px;background:#2a2b2d}
+.linkbox{border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:34px 24px;text-align:center}
+.linkbox .lb-ico{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text)}
+.linkbox .lb-ico svg{width:30px;height:30px}
+.linkbox p{color:var(--muted);max-width:520px;margin:0 auto 18px;font-size:16px}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+.player .loading,.vm-body .loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8d5;font-size:15px;z-index:0;text-align:center}
+.player .loading span,.vm-body .loading span{display:block;width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#E5BE60;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.player .shield{position:absolute;top:0;right:0;width:84px;height:68px;z-index:2}
+/* Celular: el video se ve en la página con sus controles. Drive los dibuja para una pantalla más alta,
+   así que el reproductor se dibuja más grande y se achica para que entre entero en la cajita (fitFrame).
+   El botón de abajo a la derecha lo pasa a pantalla completa. */
+.player.fit iframe{transform-origin:0 0}
+.fsbtn{display:none}
+.player.fit .fsbtn{display:grid;place-items:center;position:absolute;right:10px;bottom:10px;z-index:3;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.28);color:#fff;padding:0}
+.fsbtn svg{width:22px;height:22px}
+.fsbtn .fs-out,.player.fs .fsbtn .fs-in{display:none}
+.player.fs .fsbtn .fs-out{display:block}
+html.fs-on,html.fs-on body{overflow:hidden}
+.player.fs{position:fixed;z-index:120;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);width:auto;height:auto;aspect-ratio:auto;border-radius:0;background:#000;box-shadow:0 0 0 100vmax #000}
+.player.fs .fsbtn{top:12px;right:12px;bottom:auto}
+.player.fs .shield{background:#000}
+.player:fullscreen{box-shadow:none}
+.under{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:10px}
+.reload{font-size:14px;color:var(--muted);text-align:right;margin-left:auto}
+.reload button{color:var(--accent-text);font-weight:700;text-decoration:underline;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{font-size:13px;font-weight:700;padding:6px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.chip.gold{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
+.ltitle{font-size:28px;line-height:1.15;margin-top:10px}
+.lsub{color:var(--muted);margin-top:4px;font-size:16px}
+.actions{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.done-btn{justify-self:center}
+.done-btn .ck{width:22px;height:22px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center}
+.done-btn .ck svg{width:14px;height:14px;opacity:0}
+.done-btn.is-done{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+.done-btn.is-done .ck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.done-btn.is-done .ck svg{opacity:1}
+.nextcard{margin-top:16px;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-align:left;width:100%}
+.nextcard small{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nextcard b{display:block;font-size:16px;line-height:1.3;margin-top:2px}
+.nextcard svg{margin-left:auto;width:22px;height:22px;color:var(--accent-text);flex:none}
+.endcard{margin-top:16px;padding:18px;border-radius:16px;background:var(--accent-soft);text-align:center}
+.endcard b{display:block;font-size:19px}
+.endcard p{color:var(--muted);margin:6px 0 12px;font-size:15px}
+.allbtn{display:none}
+
+/* Lista lateral */
+.side{align-self:start;border-left:1px solid var(--line);background:var(--surface);height:calc(100vh - var(--hdr-h) - env(safe-area-inset-top));position:sticky;top:calc(var(--hdr-h) + env(safe-area-inset-top));display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.aula.noside .side{display:none}
+.side-h{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.side-top{display:flex;align-items:center;gap:10px}
+.side-top .lic{width:38px;height:38px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.side-top .lic svg{width:18px;height:18px}
+.side-top b{display:block;font-size:17px}
+.side-top small{display:block;font-size:13px;color:var(--muted)}
+.side-top .ibtn{margin-left:auto;display:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sprog{margin-top:12px}
+.sprog .cmeta{margin-bottom:6px;font-size:13px}
+.search{position:relative;margin-top:12px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+.search input{width:100%;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:15px;padding:0 12px 0 38px}
+.search input:focus{outline:none;border-color:var(--accent)}
+.mods{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:30px}
+.mod{border-bottom:1px solid var(--line)}
+.mod-h{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left}
+.mod-h .num{width:34px;height:34px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted);flex:none}
+.mod.cur .mod-h .num{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
+.mod.full .mod-h .num{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mod-h b{display:block;font-size:15px;line-height:1.3}
+.mod-h small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.mod-h .chev{margin-left:auto;width:18px;height:18px;color:var(--muted);transition:transform .2s;flex:none}
+.mod.open .mod-h .chev{transform:rotate(180deg)}
+.lessons{display:none;padding:0 10px 12px}
+.mod.open .lessons{display:block}
+.les{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border-radius:12px;text-align:left;font-size:15px;line-height:1.3;color:var(--ink)}
+.les:hover{background:var(--surface2)}
+.les .st{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:var(--muted)}
+.les .st svg{width:13px;height:13px}
+.les.done .st{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.les.cur{background:var(--accent-soft);font-weight:700}
+.les.cur .st{border-color:var(--accent);color:var(--accent-text)}
+.les.done.cur .st{color:var(--accent-ink)}
+.les .tag{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);flex:none}
+.empty{padding:24px 18px;color:var(--muted);font-size:15px;text-align:center}
+.scrim{display:none}
+
+/* ---------- Menú de usuario ---------- */
+.menu{position:fixed;z-index:60;top:calc(var(--hdr-h) + env(safe-area-inset-top) + 6px);right:12px;width:min(340px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:16px}
+.menu .who{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.menu .who .avatar{width:48px;height:48px;font-size:20px}
+.menu .who small{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.menu .who b{display:block;font-size:16px;word-break:break-all;line-height:1.3}
+.menu .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.menu .row span{color:var(--muted)}
+.switch{width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:25px}
+.menu .btn{margin-top:14px}
+
+/* ---------- Aviso ---------- */
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));width:max-content;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:90;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Tablet y celular ---------- */
+@media (max-width:1023px){
+  .aula,.aula.noside{grid-template-columns:minmax(0,1fr)}
+  .aula.noside .side{display:flex}
+  .side{position:fixed;inset:0;top:0;height:100%;z-index:70;border-left:0;transform:translateX(100%);transition:transform .28s ease;padding-top:env(safe-area-inset-top);box-shadow:none}
+  .side.open{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+  .side-top .ibtn{display:grid}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:65;opacity:0;pointer-events:none;transition:opacity .25s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .allbtn{display:flex;margin-top:12px}
+}
+@media (min-width:640px) and (max-width:1023px){ .side{left:auto;width:420px} }
+@media (max-width:639px){
+  body{font-size:16px}
+  .top{padding:0 10px;gap:8px}
+  .ibtn,.avatar{width:40px;height:40px}
+  .btitle b{font-size:16px}
+  .btitle small{letter-spacing:.06em;font-size:10px}
+  .cover{aspect-ratio:auto;min-height:118px}
+  .cover h3{font-size:24px}
+  .stage{padding:0 0 50px}
+  .player{border-radius:0;box-shadow:none}
+  .player.pdf{height:72vh}
+  .player.audio{height:220px}
+  .linkbox{border-radius:0;border-left:0;border-right:0;box-shadow:none;padding:28px 18px}
+  .under{padding:0 16px}
+  .info{padding:0 16px}
+  .ltitle{font-size:23px}
+  .actions{grid-template-columns:1fr 1fr;grid-template-areas:"done done" "prev next"}
+  .done-btn{grid-area:done;width:100%}
+  .prev{grid-area:prev}
+  .next{grid-area:next}
+  .actions .btn{width:100%;padding:0 12px}
+  .home{padding:20px 14px 50px}
+  .dl{width:100%}
+  .reload{margin-left:0;width:100%}
+  .hello h1{font-size:24px}
+  .cover h3{font-size:24px}
+  .hide-sm{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== ENTRADA ===================== -->
+<div id="gate">
+  <div class="gcard">
+    <div class="glogo"><img src="img/um-logo.webp" alt="Universo Musical, escuela de música para toda la familia" width="190" height="190"></div>
+    <div class="kicker">Aula virtual</div>
+    <h1>Guitarra Eléctrica</h1>
+    <p class="gsub">Aplicada al folclore, con Fernando Smeriglio</p>
+
+    <div id="gLoading"><p>Cargando…</p></div>
+
+    <form id="gEmail" hidden autocomplete="on">
+      <p>Entrá con el correo que usaste al comprar. Te mandamos un código para entrar, sin contraseñas.</p>
+      <label class="sr" for="email">Tu correo</label>
+      <input id="email" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
+      <button class="btn primary block" id="btnEmail" type="submit">Enviarme el código</button>
+    </form>
+
+    <form id="gCode" hidden>
+      <p>Te mandamos un código de 6 números a <b id="emailShow"></b>. Lo manda <b>"Tu código de acceso"</b>; si no lo ves, revisá Spam o Promociones.</p>
+      <label class="sr" for="code">Código</label>
+      <input id="code" class="inp code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+      <button class="btn primary block" id="btnCode" type="submit">Entrar</button>
+      <div class="glinks"><a href="#" id="otherEmail">Usar otro correo</a><a href="#" id="resend">Reenviar código</a></div>
+    </form>
+
+    <div id="gNo" hidden>
+      <p>No encontramos una compra del curso de Guitarra Eléctrica con <b id="emailNo"></b>. Probá con el correo que nos pasaste al comprar (el mismo con el que entrabas a la plataforma de antes).</p>
+      <button class="btn primary block" id="tryAgain" type="button" style="margin-top:16px">Probar con otro correo</button>
+      <div class="glinks"><a id="buyLink" target="_blank" rel="noopener">¿Todavía no lo tenés? Conseguilo acá</a></div>
+    </div>
+
+    <div class="gmsg" id="gMsg" role="status" aria-live="polite"></div>
+    <div class="gfoot">Universo Musical · Escuela de música para toda la familia</div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app" hidden>
+  <header class="top">
+    <button class="ibtn" id="backBtn" aria-label="Volver a mis cursos" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="brand">
+      <img class="emblem" src="img/um-emblema-192.png" alt="" width="34" height="34">
+      <div class="btitle"><small id="hKicker">Universo Musical</small><b id="hTitle">Guitarra Eléctrica</b></div>
+    </div>
+    <button class="ibtn" id="themeBtn" aria-label="Cambiar entre modo claro y oscuro"></button>
+    <button class="avatar" id="avatarBtn" aria-label="Tu cuenta" aria-haspopup="true" aria-expanded="false"></button>
+    <button class="ibtn" id="sideBtn" aria-label="Ver todas las clases" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
+  </header>
+
+  <!-- Inicio: mis cursos -->
+  <main class="home" id="vHome" hidden>
+    <div class="hello">
+      <h1 id="hello">¡Hola! 👋</h1>
+      <p>Este es tu aula de Guitarra Eléctrica. Avanzá a tu ritmo junto a Fernando: podés marcar cada clase cuando la termines.</p>
+    </div>
+    <button class="resume" id="resume" hidden>
+      <span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
+      <span><small id="resumeK">Seguí donde quedaste</small><b id="resumeT"></b></span>
+      <span class="go hide-sm">Continuar ›</span>
+    </button>
+    <div class="htitle">Tus cursos</div>
+    <div class="grid" id="courses"></div>
+    <section id="offersBox" hidden aria-labelledby="offersT">
+      <div class="htitle" id="offersT">Sumá a tu aprendizaje</div>
+      <p class="osub">Extras que todavía no tenés. Si los querés, los sumás en un minuto y se desbloquean acá mismo.</p>
+      <div class="grid" id="offers"></div>
+    </section>
+    <div class="hfoot">Universo Musical · Escuela de música para toda la familia</div>
+  </main>
+
+  <!-- Aula: clase -->
+  <div class="aula" id="vAula" hidden>
+    <section class="stage">
+      <div class="stage-in">
+        <div class="linkbox" id="linkBox" hidden>
+          <div class="lb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></div>
+          <p id="lbText"></p>
+          <a class="btn primary" id="lbBtn" target="_blank" rel="noopener"></a>
+        </div>
+        <div class="player" id="player">
+          <div class="loading"><div><span></span>Cargando la clase…</div></div>
+          <iframe id="frame" title="Clase" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="shield" aria-hidden="true"></div>
+          <button class="fsbtn" id="fsBtn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+        </div>
+        <div class="under">
+          <a class="btn primary dl" id="dlBtn" hidden target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span id="dlTxt">Descargar PDF</span></a>
+          <div class="reload" id="reloadBox">¿No carga? <button type="button" id="reloadBtn">Volver a cargar</button></div>
+        </div>
+        <div class="info">
+          <div class="chips"><span class="chip gold" id="lCount"></span><span class="chip" id="lMod"></span></div>
+          <h1 class="ltitle" id="lTitle"></h1>
+          <p class="lsub" id="lSub"></p>
+          <div class="actions">
+            <button class="btn prev" id="prevBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button>
+            <button class="btn done-btn" id="doneBtn" type="button"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="doneTxt">Marcar como terminada</span></button>
+            <button class="btn next" id="nextBtn" type="button">Siguiente<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+          <button class="nextcard" id="nextCard" type="button" hidden><span><small>Próxima clase</small><b id="nextT"></b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="endcard" id="endCard" hidden><b>¡Llegaste al final de este curso! 👏</b><p id="endP">Repasá las clases cuando quieras o seguí con el próximo curso.</p><button class="btn primary" id="endBtn" type="button">Ver mis cursos</button></div>
+          <button class="btn block allbtn" id="allBtn" type="button">Ver todas las clases</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" id="side" aria-label="Clases del curso">
+      <div class="side-h">
+        <div class="side-top">
+          <span class="lic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          <span><b>Clases</b><small id="sCount"></small></span>
+          <button class="ibtn" id="sideClose" aria-label="Cerrar la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Cursos de Guitarra Eléctrica"></div>
+        <div class="sprog"><div class="cmeta"><span id="spTxt"></span><span id="spPct"></span></div><div class="bar"><i id="spBar"></i></div></div>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar clase…" aria-label="Buscar clase"></div>
+      </div>
+      <nav class="mods" id="mods"></nav>
+    </aside>
+  </div>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<!-- Menú de la cuenta -->
+<div class="menu" id="menu" hidden role="dialog" aria-label="Tu cuenta">
+  <div class="who"><div class="avatar" id="mAvatar"></div><div><small>Tu cuenta</small><b id="mEmail"></b></div></div>
+  <div class="row"><span>Curso</span><b>Guitarra Eléctrica</b></div>
+  <div class="row"><span>Tu avance</span><b id="mProg"></b></div>
+  <div class="row"><span>Modo oscuro</span><button class="switch" id="mTheme" role="switch" aria-checked="false" aria-label="Modo oscuro"></button></div>
+  <button class="btn block" id="logout" type="button">Cerrar sesión</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ===================== Configuración ===================== */
+const SB_URL = 'https://bvtwkydyvwqykaospttb.supabase.co';
+const SB_KEY = 'sb_publishable_e9hDzz5gHw9wppVF5PCb_Q_wYzxcfis';
+const APP = 'guitarra-electrica';
+const TIENDA = 'https://guitarrafolc.universomusical.online';
+/* El contenido (clases y videos) NO está en esta página: vive en Supabase y solo lo ve quien compró. */
+</script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const store = (k,v) => { try{ localStorage.setItem('mp_'+k, JSON.stringify(v)); }catch(e){} };
+const load = (k,d) => { try{ const v = localStorage.getItem('mp_'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } };
+
+const ICON = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+  drum:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="21" rx="15" ry="5"/><path d="M9 21v12c0 2.8 6.7 5 15 5s15-2.2 15-5V21"/><path d="M13 25.5l5 10M20 26.8l3 10.6M28 26.8l-3 10.6M35 25.5l-5 10"/><path d="M30 5l-6 13M40 8l-12 11"/></svg>',
+  gift:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 12h36v6H6zM24 12v28M24 12c-3-6-12-6-10 0M24 12c3-6 12-6 10 0"/></svg>',
+  book:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13c-4-3-10-4-16-3v26c6-1 12 0 16 3 4-3 10-4 16-3V10c-6-1-12 0-16 3z"/><path d="M24 13v26"/></svg>',
+  lock:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="20" rx="4"/><path d="M16 21v-5a8 8 0 0 1 16 0v5"/><path d="M24 29v5"/></svg>',
+  unlock:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/></svg>',
+  violin:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="5.5" r="2.2"/><path d="M22 7.7V17"/><path d="M22 17c-5.5 0-8.6 2.8-7.8 6.4.4 1.8 1.6 2.7 1.6 3.6-1.9 1-3.6 3.6-3 7.6C13.6 39.8 17.6 43 22 43s8.4-3.2 9.2-8.4c.6-4-1.1-6.6-3-7.6 0-.9 1.2-1.8 1.6-3.6.8-3.6-2.3-6.4-7.8-6.4z"/><path d="M22 17v19.5M19.2 36.5h5.6"/><path d="M17.8 29.2c-.9 1.2.9 2.6 0 3.8M26.2 29.2c.9 1.2-.9 2.6 0 3.8"/><path d="M41 6.5L33 45"/></svg>',
+  mic:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M17 14h5M17 19h5M17 24h5"/><path d="M11 23a13 13 0 0 0 26 0"/><path d="M24 36v7M17 43h14"/></svg>',
+  guitar:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M29.5 18.5 40 8"/><path d="M37.5 5.5l5 5"/><path d="M24.6 16.9c-2.5-1.5-6.2-1.1-8.3 1-1.3 1.3-1.6 3-1.6 4.2-1.6.3-3.3.9-4.6 2.2-3.1 3.1-2.8 8.5.7 12s8.9 3.8 12 .7c1.3-1.3 1.9-3 2.2-4.6 1.2 0 2.9-.3 4.2-1.6 2.1-2.1 2.5-5.8 1-8.3"/><circle cx="21.5" cy="26.5" r="3"/><path d="M15.5 33.5l3 3"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
+};
+
+/* ===================== Estado ===================== */
+let sb = null, D = null, userEmail = '', started = false;
+let BASE = [], OFERTAS = [], OWNED = new Set();   // cursos del pack, extras a la venta, extras que ya tiene
+let done = new Set(load('hechas_'+APP, []));
+const IDX = {};          // id de clase -> {c, m, l, i, total}
+const ORDER = {};        // id de curso -> [clases en orden]
+let cur = { c:null, l:null }, openMods = new Set(), query = '';
+
+/* ===================== Tema ===================== */
+function setTheme(t, save){
+  document.documentElement.setAttribute('data-theme', t);
+  const meta = document.querySelector('meta[name=theme-color]'); if(meta) meta.setAttribute('content', t==='dark' ? '#061A18' : '#F7F3EA');
+  $('#themeBtn').innerHTML = t==='dark' ? ICON.sun : ICON.moon;
+  $('#themeBtn').setAttribute('aria-label', t==='dark' ? 'Pasar a modo claro' : 'Pasar a modo oscuro');
+  $('#mTheme').classList.toggle('on', t==='dark'); $('#mTheme').setAttribute('aria-checked', t==='dark');
+  if(save){ try{ localStorage.setItem('mp_tema', t); }catch(e){} }
+}
+const theme = () => document.documentElement.getAttribute('data-theme');
+$('#themeBtn').onclick = () => setTheme(theme()==='dark' ? 'light' : 'dark', true);
+$('#mTheme').onclick = () => setTheme(theme()==='dark' ? 'light' : 'dark', true);
+setTheme(theme(), false);
+
+/* ===================== Aviso ===================== */
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2600); }
+
+/* ===================== Entrada (correo + código) ===================== */
+function showGate(which, msg='', err=false){
+  ['gLoading','gEmail','gCode','gNo'].forEach(id => $('#'+id).hidden = id!==which);
+  $('#gate').hidden = false; $('#app').hidden = true; $('#menu').hidden = true;
+  const m = $('#gMsg'); m.textContent = msg; m.classList.toggle('err', !!err);
+}
+async function sendCode(ev){
+  if(ev) ev.preventDefault();
+  const email = $('#email').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ $('#gMsg').textContent = 'Revisá el correo: parece que está mal escrito.'; $('#gMsg').classList.add('err'); return; }
+  const b = $('#btnEmail'); b.disabled = true; $('#gMsg').classList.remove('err'); $('#gMsg').textContent = 'Buscando tu compra…';
+  try{
+    const { data: ok, error } = await sb.rpc('es_comprador', { correo: email, app: APP });
+    if(error) throw error;
+    if(!ok){ $('#emailNo').textContent = email; showGate('gNo'); return; }
+    const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname, data: { lang: 'es' } } });
+    if(r.error){
+      const rate = /rate|seconds|security purposes/i.test(r.error.message||'');
+      $('#gMsg').textContent = rate ? 'Ya te mandamos un código hace instantes. Esperá un minuto y probá de nuevo.' : 'No pudimos mandar el código. Probá de nuevo en un rato.';
+      $('#gMsg').classList.add('err'); return;
+    }
+    userEmail = email; $('#emailShow').textContent = email; $('#code').value = '';
+    showGate('gCode'); setTimeout(()=>$('#code').focus(), 120);
+  }catch(e){
+    $('#gMsg').textContent = 'Hubo un problema de conexión. Probá de nuevo en un momento.'; $('#gMsg').classList.add('err');
+  }finally{ b.disabled = false; }
+}
+let verifying = false;
+async function checkCode(ev){
+  if(ev) ev.preventDefault();
+  if(verifying) return;
+  const token = $('#code').value.replace(/\D/g,'');
+  if(token.length < 6){ $('#gMsg').textContent = 'El código tiene 6 números.'; $('#gMsg').classList.add('err'); return; }
+  verifying = true;
+  const b = $('#btnCode'); b.disabled = true; $('#gMsg').classList.remove('err'); $('#gMsg').textContent = 'Verificando…';
+  let error = null;
+  try{ ({ error } = await sb.auth.verifyOtp({ email: userEmail, token, type: 'email' })); }catch(e){ error = e; }
+  b.disabled = false; verifying = false;
+  if(error){ $('#gMsg').textContent = 'Ese código no es correcto o ya venció. Revisalo o pedí uno nuevo.'; $('#gMsg').classList.add('err'); return; }
+  boot(userEmail);
+}
+$('#gEmail').addEventListener('submit', sendCode);
+$('#gCode').addEventListener('submit', checkCode);
+$('#code').addEventListener('input', e => { const v = e.target.value.replace(/\D/g,''); if(v.length===6) checkCode(); });
+$('#otherEmail').onclick = e => { e.preventDefault(); showGate('gEmail'); setTimeout(()=>$('#email').focus(), 100); };
+$('#resend').onclick = e => { e.preventDefault(); $('#email').value = userEmail; sendCode(); };
+$('#tryAgain').onclick = async () => { try{ await sb.auth.signOut(); }catch(e){} started = false; showGate('gEmail'); };
+$('#buyLink').href = TIENDA;
+
+/* ===================== Carga del curso ===================== */
+function index(){
+  Object.keys(IDX).forEach(k => delete IDX[k]); Object.keys(ORDER).forEach(k => delete ORDER[k]);
+  D.cursos.forEach(c => {
+    const list = []; let i = 0;
+    c.modulos.forEach(m => m.lecciones.forEach(l => { list.push(l.id); IDX[l.id] = { c, m, l, i: i++ }; }));
+    ORDER[c.id] = list; list.forEach(id => IDX[id].total = list.length);
+  });
+}
+let booting = false;
+async function boot(email){
+  if(booting || started) return;
+  booting = true;
+  showGate('gLoading', 'Abriendo tu aula…');
+  userEmail = (email||'').toLowerCase();
+  let data = null, error = null;
+  try{ ({ data, error } = await sb.from('app_contenido').select('datos').eq('app', APP).maybeSingle()); }catch(e){ error = e; }
+  booting = false;
+  if(error){
+    showGate('gLoading', '', true);
+    $('#gMsg').innerHTML = 'No pudimos abrir el aula. Revisá tu conexión y <a href="#" id="retry">probá de nuevo</a>.';
+    $('#retry').onclick = e => { e.preventDefault(); boot(userEmail); };
+    return;
+  }
+  if(!data || !data.datos){ $('#emailNo').textContent = userEmail; showGate('gNo'); return; }
+  D = data.datos;
+  BASE = (D.cursos || []).slice();
+  OFERTAS = Array.isArray(D.ofertas) ? D.ofertas.filter(o => o && o.app && o.checkout) : [];
+  OWNED = new Set();
+  await refreshExtras(true);
+  started = true;
+  const pr = await sb.from('progreso').select('leccion').eq('app', APP);
+  if(!pr.error && pr.data){ done = new Set(pr.data.map(r => r.leccion).filter(id => IDX[id])); store('hechas_'+APP, [...done]); }
+  $('#gate').hidden = true; $('#app').hidden = false;
+  const ini = (userEmail[0] || '?');
+  $('#avatarBtn').textContent = ini; $('#mAvatar').textContent = ini; $('#mEmail').textContent = userEmail;
+  route();
+  if(Date.now() - load('compra_en_curso_'+APP, 0) < 30*60*1000) startWatch();
+}
+
+/* ===================== Extras (upsells): con candado hasta que los compra ===================== */
+const precio = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' pesos';
+const buyUrl = o => o.checkout + (o.checkout.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(userEmail);
+/* Pide el contenido de los extras: Supabase solo devuelve los que este correo compró */
+async function refreshExtras(silent){
+  let rows = [];
+  if(OFERTAS.length){
+    rows = null;
+    try{
+      const r = await sb.from('app_contenido').select('app,datos').in('app', OFERTAS.map(o => o.app));
+      if(!r.error) rows = r.data || [];
+    }catch(e){}
+  }
+  if(rows === null){ if(!Object.keys(ORDER).length){ D.cursos = BASE.slice(); index(); } return []; }
+  const got = new Map(rows.filter(r => r && r.datos && Array.isArray(r.datos.modulos) && r.datos.modulos.length).map(r => [r.app, r.datos]));
+  const nuevos = OFERTAS.filter(o => got.has(o.app) && !OWNED.has(o.app));
+  OWNED = new Set(got.keys());
+  D.cursos = BASE.concat(OFERTAS.filter(o => got.has(o.app)).map(o => Object.assign({}, got.get(o.app), { id: o.app, extra: true })));
+  index();
+  if(!silent && nuevos.length){
+    try{ localStorage.removeItem('mp_compra_en_curso_'+APP); }catch(e){}
+    toast('¡Listo! Ya tenés ' + nuevos.map(o => o.corto || o.titulo).join(' y ') + ' en tu aula 🎉');
+    if(cur.c) renderSide(false); else showHome();
+  }
+  return nuevos;
+}
+/* Cuando vuelve del pago (o mientras paga en otra pestaña), mira si ya se habilitó */
+let lastCheck = 0, watchT = null, watchUntil = 0;
+function recheck(){
+  if(!started || !OFERTAS.length || OWNED.size >= OFERTAS.length) return;
+  const now = Date.now(); if(now - lastCheck < 4000) return;
+  lastCheck = now; refreshExtras(false);
+}
+function startWatch(){
+  watchUntil = Date.now() + 30*60*1000;
+  if(watchT) return;
+  watchT = setInterval(() => {
+    if(Date.now() > watchUntil || !started || OWNED.size >= OFERTAS.length){ clearInterval(watchT); watchT = null; return; }
+    if(document.visibilityState === 'visible') recheck();
+  }, 7000);
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') recheck(); });
+window.addEventListener('focus', recheck);
+
+/* ===================== Navegación (#/ , #/c/curso , #/c/curso/clase) ===================== */
+window.addEventListener('hashchange', () => { if(started) route(); });
+function go(h){ if(location.hash === h) route(); else location.hash = h; }
+function firstPending(cid){ const l = ORDER[cid] || []; return l.find(id => !done.has(id)) || l[0]; }
+function route(){
+  const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  closeMenu(); closeSide();
+  if(p[0]==='c' && ORDER[p[1]]){
+    const lid = p[2] && IDX[p[2]] && IDX[p[2]].c.id===p[1] ? p[2] : null;
+    if(!lid){ history.replaceState(null, '', '#/c/'+p[1]+'/'+firstPending(p[1])); return route(); }
+    return showLesson(lid);
+  }
+  showHome();
+}
+
+/* ===================== Inicio ===================== */
+function courseStats(cid){ const l = ORDER[cid]; const n = l.filter(id => done.has(id)).length; return { n, t: l.length, pct: l.length ? Math.round(n*100/l.length) : 0 }; }
+function showHome(){
+  cur = { c:null, l:null };
+  $('#vHome').hidden = false; $('#vAula').hidden = true; $('#backBtn').hidden = true; $('#sideBtn').hidden = true;
+  $('#hKicker').textContent = 'Universo Musical'; $('#hTitle').textContent = 'Guitarra Eléctrica';
+  document.title = 'Aula · Guitarra Eléctrica';
+  stopVideo();
+  // Seguí donde quedaste
+  const last = load('ultima_'+APP, null);
+  let target = last && IDX[last] ? last : null, kicker = 'Seguí donde quedaste';
+  if(!target){ const c0 = D.cursos[0]; target = firstPending(c0.id); kicker = done.size ? 'Seguí donde quedaste' : 'Empezá por acá'; }
+  if(target && done.has(target)){ const c = IDX[target].c.id; const nx = ORDER[c].find((id,k) => k > IDX[target].i && !done.has(id)); if(nx) target = nx; }
+  const t = IDX[target];
+  $('#resume').hidden = !t;
+  if(t){ $('#resumeK').textContent = kicker + ' · ' + t.c.titulo; $('#resumeT').textContent = t.l.titulo; $('#resume').onclick = () => go('#/c/'+t.c.id+'/'+t.l.id); }
+  $('#courses').innerHTML = D.cursos.map(c => {
+    const s = courseStats(c.id), bono = c.id==='bonos', extra = !!c.extra;
+    const label = s.n===0 ? 'Empezar' : (s.n===s.t ? 'Repasar' : 'Continuar');
+    const qty = (bono || extra) ? s.t + (s.t===1 ? ' material' : ' materiales') : s.t + ' clases · ' + c.modulos.length + ' módulos';
+    return `<article class="ccard">
+      <div class="cover"><span class="ico">${bono ? ICON.gift : (extra ? ICON.book : ICON.guitar)}</span><small>${bono ? 'Regalo' : (extra ? 'Extra' : 'Curso')}</small><h3>${esc(c.titulo)}</h3></div>
+      <div class="cbody"><p>${esc(c.bajada||'')}</p>
+        <div class="cmeta"><span>${qty}</span><span>${s.pct}%</span></div>
+        <div class="bar" aria-hidden="true"><i style="width:${s.pct}%"></i></div>
+        <button class="btn ${s.n===s.t ? '' : 'primary'} block" data-c="${esc(c.id)}">${label}</button></div></article>`;
+  }).join('');
+  $('#courses').querySelectorAll('button[data-c]').forEach(b => b.onclick = () => go('#/c/'+b.dataset.c));
+  // Extras que todavía no tiene: con candado y botón al checkout de ese producto (con su correo ya escrito)
+  const locked = OFERTAS.filter(o => !OWNED.has(o.app));
+  $('#offersBox').hidden = !locked.length;
+  $('#offers').innerHTML = locked.map(o => `<article class="ccard locked">
+      <div class="cover"><span class="ico">${ICON.lock}</span><small>Extra · Bloqueado</small><h3>${esc(o.titulo)}</h3></div>
+      <div class="cbody"><p>${esc(o.bajada||'')}</p>
+        <div class="cmeta"><span>${esc(o.incluye||'Material extra')}</span><span class="price">${precio(o.precio)}</span></div>
+        <a class="btn primary block" href="${esc(buyUrl(o))}" target="_blank" rel="noopener" data-o="${esc(o.app)}">${ICON.unlock}Desbloquear</a>
+        <p class="onote">Pagás con tu correo <b>${esc(userEmail)}</b> (ya va escrito) y se habilita solo acá.</p></div></article>`).join('');
+  $('#offers').querySelectorAll('a[data-o]').forEach(a => a.addEventListener('click', () => { store('compra_en_curso_'+APP, Date.now()); startWatch(); }));
+  window.scrollTo(0,0);
+}
+
+/* ===================== Clase ===================== */
+/* Cambiarle el src a un iframe suma un paso al botón «atrás» del navegador (y «atrás» terminaba moviendo el video
+   en vez de la página). Por eso, para cargar, recargar o frenar un video se pone un iframe nuevo en su lugar. */
+function swapFrame(f, url, id){
+  const n = f.cloneNode(false);
+  n.removeAttribute('src'); n.dataset.id = id || '';
+  if(url) n.setAttribute('src', url);
+  f.replaceWith(n);
+  return n;
+}
+function stopVideo(){ const f = $('#frame'); if(f.getAttribute('src')) swapFrame(f, null); setFs(false, true); }
+const driveUrl = l => 'https://drive.google.com/file/d/' + encodeURIComponent(l.drive) + '/preview';
+/* En el celular, Drive dibuja su reproductor para una pantalla alta: en la cajita 16:9 le quedaban
+   cortados los controles. Ahí el video se ajusta para que entren (fitFrame) y tiene botón de pantalla completa. */
+function phoneUI(){ try{ return matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }catch(e){ return false; } }
+function setFrame(l){
+  const f = $('#frame'), p = $('#player'), link = l.tipo === 'link';
+  p.hidden = link; $('#linkBox').hidden = !link; $('.under').hidden = link;
+  if(link){
+    stopVideo();
+    $('#lbText').textContent = l.texto || '';
+    $('#lbBtn').textContent = l.boton || 'Abrir';
+    $('#lbBtn').href = l.url;
+    return;
+  }
+  const fit = (l.tipo || 'video') === 'video' && phoneUI();
+  p.classList.toggle('pdf', l.tipo === 'pdf');
+  p.classList.toggle('audio', l.tipo === 'audio');
+  p.classList.toggle('fit', fit);
+  if(!fit) setFs(false);
+  if(f.dataset.id !== l.id) swapFrame(f, driveUrl(l), l.id).title = l.titulo;
+  fitFrame();
+}
+$('#reloadBtn').onclick = () => { const f = $('#frame'); if(f.getAttribute('src')) swapFrame(f, f.getAttribute('src'), f.dataset.id); };
+
+/* ----- Video en la página (celular) y pantalla completa ----- */
+let fsOn = false;
+function fitFrame(){
+  const p = $('#player'), f = $('#frame'), sh = p.querySelector('.shield');
+  if(!p.classList.contains('fit')){ f.removeAttribute('style'); sh.removeAttribute('style'); return; }
+  const W = p.clientWidth, H = p.clientHeight;
+  if(!W || !H) return;
+  // Drive necesita lugar para sus controles: si el espacio es bajo, el reproductor se dibuja más grande y se achica para que entre entero
+  let vw, vh;
+  if(W >= H){ vh = Math.max(H, 430); vw = Math.round(W * vh / H); }
+  else { vw = W; vh = Math.max(H, Math.round(W * 9 / 16 + 210)); }
+  const s = Math.min(1, H / vh, W / vw), x = Math.max(0, Math.round((W - vw * s) / 2)), y = Math.max(0, Math.round((H - vh * s) / 2));
+  f.style.width = vw + 'px'; f.style.height = vh + 'px'; f.style.left = x + 'px'; f.style.top = y + 'px';
+  f.style.transform = s < 1 ? 'scale(' + s.toFixed(4) + ')' : 'none';
+  // la tapa cubre el botón de Drive que abre el video en otra pestaña
+  sh.style.top = y + 'px'; sh.style.right = Math.max(0, W - x - Math.round(vw * s)) + 'px';
+  sh.style.width = Math.round(84 * s) + 'px'; sh.style.height = Math.round(68 * s) + 'px';
+}
+function setFs(on, fromHistory){
+  on = !!on;
+  if(on === fsOn) return;
+  fsOn = on;
+  const p = $('#player'), b = $('#fsBtn');
+  p.classList.toggle('fs', on);
+  document.documentElement.classList.toggle('fs-on', on);
+  b.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa'); b.title = b.getAttribute('aria-label');
+  if(on){
+    try{ history.pushState({ fs: 1 }, '', location.href); }catch(e){}
+    // Android y compus: pantalla completa de verdad y, si se puede, el celular acostado. En el iPhone queda la de la página.
+    try{
+      if(document.fullscreenEnabled && p.requestFullscreen && !document.fullscreenElement)
+        p.requestFullscreen({ navigationUI: 'hide' }).then(() => { try{ screen.orientation.lock('landscape').catch(() => {}); }catch(e){} }).catch(() => {});
+    }catch(e){}
+  } else {
+    try{ if(document.fullscreenElement === p) document.exitFullscreen().catch(() => {}); }catch(e){}
+    try{ screen.orientation.unlock(); }catch(e){}
+    if(!fromHistory && history.state && history.state.fs){ try{ history.back(); }catch(e){} }
+  }
+  fitFrame(); setTimeout(fitFrame, 350);
+}
+$('#fsBtn').onclick = () => setFs(!fsOn);
+document.addEventListener('fullscreenchange', () => { if(fsOn && !document.fullscreenElement) setFs(false); else { fitFrame(); setTimeout(fitFrame, 350); } });
+window.addEventListener('popstate', () => setFs(false, true));
+window.addEventListener('resize', () => { fitFrame(); setTimeout(fitFrame, 300); });
+window.addEventListener('orientationchange', () => setTimeout(fitFrame, 350));
+try{ new ResizeObserver(() => fitFrame()).observe($('#player')); }catch(e){}
+function showLesson(id){
+  const t = IDX[id]; const c = t.c, l = t.l, m = t.m;
+  const changedCourse = cur.c !== c.id;
+  cur = { c: c.id, l: id };
+  store('ultima_'+APP, id);
+  $('#vHome').hidden = true; $('#vAula').hidden = false; $('#backBtn').hidden = false; $('#sideBtn').hidden = false;
+  $('#hKicker').textContent = 'Guitarra Eléctrica'; $('#hTitle').textContent = c.titulo;
+  document.title = l.titulo + ' · ' + c.titulo;
+  setFrame(l);
+  const pdf = l.tipo === 'pdf', audio = l.tipo === 'audio', material = c.id==='bonos' || !!c.extra;
+  $('#lCount').textContent = (material ? 'Material ' : 'Clase ') + (t.i+1) + ' de ' + t.total;
+  $('#lMod').textContent = m.titulo;
+  $('#lTitle').textContent = l.titulo;
+  $('#lSub').textContent = pdf ? 'Material en PDF: leelo acá o descargalo para tenerlo siempre.'
+    : audio ? (l.nota || 'Escuchalo acá o descargalo para tenerlo siempre.')
+    : l.tipo === 'link' ? (l.nota || '')
+    : c.titulo + ' · ' + (D.con || ('con ' + (D.profe || 'Fernando Smeriglio')));
+  const dl = $('#dlBtn'); dl.hidden = !(pdf || audio);
+  $('#dlTxt').textContent = audio ? 'Descargar audio' : 'Descargar PDF';
+  if(pdf || audio) dl.href = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(l.drive);
+  else dl.removeAttribute('href');
+  const list = ORDER[c.id], k = t.i;
+  $('#prevBtn').disabled = k === 0;
+  const nextId = list[k+1];
+  $('#nextBtn').disabled = !nextId;
+  $('#nextCard').hidden = !nextId; $('#endCard').hidden = !!nextId;
+  if(nextId){ $('#nextT').textContent = IDX[nextId].l.titulo; }
+  else {
+    const others = D.cursos.filter(x => x.id !== c.id && x.id !== 'bonos' && !x.extra && courseStats(x.id).n < courseStats(x.id).t);
+    $('#endP').textContent = others.length ? 'Cuando quieras, seguí con ' + others[0].titulo + '.' : 'Repasá las clases cuando quieras.';
+  }
+  if(changedCourse){ openMods = new Set([m.id]); query = ''; $('#q').value = ''; }
+  else openMods.add(m.id);
+  renderDone(); renderSide(true);
+  if(window.innerWidth < 1024) window.scrollTo({ top: 0 });
+}
+function renderDone(){
+  const isDone = done.has(cur.l), tipo = IDX[cur.l] ? IDX[cur.l].l.tipo : 'video';
+  $('#doneBtn').classList.toggle('is-done', isDone);
+  $('#doneTxt').textContent = isDone ? ({ pdf:'Leído', audio:'Hecho', link:'Hecho' }[tipo] || 'Clase terminada')
+                                     : ({ pdf:'Marcar como leído', audio:'Marcar como hecho', link:'Marcar como hecho' }[tipo] || 'Marcar como terminada');
+  $('#doneBtn').setAttribute('aria-pressed', isDone);
+  $('#doneBtn').title = isDone ? 'Tocá de nuevo si querés desmarcarla' : '';
+  $('#nextBtn').classList.toggle('primary', isDone && !$('#nextBtn').disabled);
+  const s = courseStats(cur.c), all = D.cursos.reduce((a,c)=>a+ORDER[c.id].length,0);
+  $('#mProg').textContent = done.size + ' de ' + all + ' clases';
+  $('#spTxt').textContent = s.n + ' de ' + s.t + ' terminadas'; $('#spPct').textContent = s.pct + '%'; $('#spBar').style.width = s.pct + '%';
+}
+$('#prevBtn').onclick = () => { const l = ORDER[cur.c]; const k = IDX[cur.l].i; if(k>0) go('#/c/'+cur.c+'/'+l[k-1]); };
+$('#nextBtn').onclick = () => { const l = ORDER[cur.c]; const k = IDX[cur.l].i; if(l[k+1]) go('#/c/'+cur.c+'/'+l[k+1]); };
+$('#nextCard').onclick = () => $('#nextBtn').onclick();
+$('#endBtn').onclick = () => go('#/');
+$('#backBtn').onclick = () => go('#/');
+$('#doneBtn').onclick = () => toggleDone(cur.l);
+
+async function toggleDone(id){
+  const was = done.has(id);
+  if(was) done.delete(id); else done.add(id);
+  store('hechas_'+APP, [...done]); renderDone(); renderSide(false);
+  if(!was){
+    const t = IDX[id]; const modIds = t.m.lecciones.map(x => x.id);
+    if(ORDER[t.c.id].every(x => done.has(x))) toast('¡Terminaste ' + t.c.titulo + '! 🎉');
+    else if(modIds.every(x => done.has(x))) toast('¡Módulo "' + t.m.titulo + '" completo! 👏');
+    else toast({ video:'¡Bien! Clase terminada ✓', pdf:'¡Bien! Material leído ✓' }[t.l.tipo] || '¡Bien! Hecho ✓');
+  }
+  const req = was
+    ? sb.from('progreso').delete().eq('app', APP).eq('leccion', id)
+    : sb.from('progreso').upsert({ email: userEmail, app: APP, leccion: id }, { onConflict: 'email,app,leccion', ignoreDuplicates: true });
+  const { error } = await req;
+  if(error){
+    if(was) done.add(id); else done.delete(id);
+    store('hechas_'+APP, [...done]); renderDone(); renderSide(false);
+    toast('No se pudo guardar. Revisá tu conexión y probá de nuevo.');
+  }
+}
+
+/* ===================== Lista lateral ===================== */
+function renderSide(scroll){
+  if(!cur.c) return;
+  const c = D.cursos.find(x => x.id === cur.c);
+  if(!c) return;
+  const mat = c.id==='bonos' || !!c.extra, unit = n => mat ? (n===1 ? 'material' : 'materiales') : (n===1 ? 'clase' : 'clases');
+  $('#sCount').textContent = c.titulo + ' · ' + ORDER[c.id].length + ' ' + unit(ORDER[c.id].length);
+  $('#tabs').innerHTML = D.cursos.map(x => `<button class="tab ${x.id===c.id?'on':''}" role="tab" aria-selected="${x.id===c.id}" data-c="${esc(x.id)}">${esc(x.titulo)}</button>`).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { if(b.dataset.c !== cur.c) go('#/c/'+b.dataset.c); });
+  const onTab = $('#tabs .tab.on'); if(onTab) $('#tabs').scrollLeft = Math.max(0, onTab.offsetLeft - $('#tabs').offsetLeft - 16);
+  const q = norm(query.trim());
+  let html = '', any = false;
+  c.modulos.forEach((m, mi) => {
+    const ls = m.lecciones.filter(l => !q || norm(l.titulo).includes(q) || norm(m.titulo).includes(q));
+    if(!ls.length) return; any = true;
+    const n = m.lecciones.filter(l => done.has(l.id)).length, full = n === m.lecciones.length;
+    const isCur = m.lecciones.some(l => l.id === cur.l), open = q || openMods.has(m.id);
+    html += `<div class="mod ${open?'open':''} ${isCur?'cur':''} ${full?'full':''}" data-m="${esc(m.id)}">
+      <button class="mod-h" aria-expanded="${!!open}"><span class="num">${full ? ICON.check.replace('<svg','<svg width="15" height="15"') : String(mi + (typeof c.modulo_inicial === 'number' ? c.modulo_inicial : 1)).padStart(2,'0')}</span>
+      <span><b>${esc(m.titulo)}</b><small>${n}/${m.lecciones.length} ${unit(m.lecciones.length)}</small></span>${ICON.chev}</button>
+      <div class="lessons">${ls.map(l => {
+        const d = done.has(l.id), isC = l.id === cur.l;
+        return `<button class="les ${d?'done':''} ${isC?'cur':''}" data-l="${esc(l.id)}" ${isC?'aria-current="true"':''}><span class="st">${d ? ICON.check : (isC ? ICON.play : ({ pdf:ICON.doc, audio:ICON.note, link:ICON.ext }[l.tipo] || ''))}</span><span>${esc(l.titulo)}</span>${{ pdf:'<span class="tag">PDF</span>', audio:'<span class="tag">AUDIO</span>', link:'<span class="tag">ENLACE</span>' }[l.tipo] || ''}</button>`;
+      }).join('')}</div></div>`;
+  });
+  $('#mods').innerHTML = any ? html : '<div class="empty">No encontramos clases con esa palabra.</div>';
+  $('#mods').querySelectorAll('.mod-h').forEach(h => h.onclick = () => {
+    const box = h.parentElement, id = box.dataset.m;
+    if(openMods.has(id)) openMods.delete(id); else openMods.add(id);
+    box.classList.toggle('open'); h.setAttribute('aria-expanded', box.classList.contains('open'));
+  });
+  $('#mods').querySelectorAll('.les').forEach(b => b.onclick = () => { closeSide(); go('#/c/'+cur.c+'/'+b.dataset.l); });
+  if(scroll) centerCurrent();
+}
+/* Centra la clase actual dentro de la lista, sin mover la página */
+function centerCurrent(){
+  const box = $('#mods'), el = $('#mods .les.cur');
+  if(!box || !el) return;
+  requestAnimationFrame(() => {
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    box.scrollTop += (r.top - b.top) - (b.height/2 - r.height/2);
+  });
+}
+$('#q').addEventListener('input', e => { query = e.target.value; renderSide(false); });
+
+/* Mostrar/ocultar la lista: en compu se pliega; en celular se abre como panel */
+const isWide = () => window.innerWidth >= 1024;
+function openSide(){ $('#side').classList.add('open'); $('#scrim').classList.add('show'); $('#sideBtn').classList.add('on'); document.body.style.overflow='hidden'; setTimeout(centerCurrent, 80); }
+function closeSide(){ $('#side').classList.remove('open'); $('#scrim').classList.remove('show'); if(!isWide()) $('#sideBtn').classList.remove('on'); document.body.style.overflow=''; }
+function syncSideBtn(){ if(isWide()) $('#sideBtn').classList.toggle('on', !$('#vAula').classList.contains('noside')); }
+$('#sideBtn').onclick = () => {
+  if(isWide()){ $('#vAula').classList.toggle('noside'); store('lista_oculta', $('#vAula').classList.contains('noside')); syncSideBtn(); }
+  else ($('#side').classList.contains('open') ? closeSide() : openSide());
+};
+$('#allBtn').onclick = openSide; $('#sideClose').onclick = closeSide; $('#scrim').onclick = closeSide;
+if(load('lista_oculta', false)) $('#vAula').classList.add('noside');
+window.addEventListener('resize', () => { if(isWide()) closeSide(); syncSideBtn(); });
+syncSideBtn();
+
+/* ===================== Menú de la cuenta ===================== */
+function closeMenu(){ $('#menu').hidden = true; $('#avatarBtn').setAttribute('aria-expanded','false'); }
+$('#avatarBtn').onclick = e => { e.stopPropagation(); const h = !$('#menu').hidden; $('#menu').hidden = h; $('#avatarBtn').setAttribute('aria-expanded', String(!h)); };
+document.addEventListener('click', e => { if(!$('#menu').hidden && !$('#menu').contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(fsOn){ setFs(false); return; } closeMenu(); closeSide(); } });
+$('#logout').onclick = async () => {
+  try{ await sb.auth.signOut(); }catch(e){}
+  started = false; D = null; BASE = []; OFERTAS = []; OWNED = new Set(); stopVideo(); closeMenu();
+  try{ Object.keys(localStorage).filter(k => k.startsWith('mp_hechas_') || k.startsWith('mp_ultima_') || k.startsWith('mp_compra_en_curso')).forEach(k => localStorage.removeItem(k)); }catch(e){}
+  done = new Set(); history.replaceState(null, '', location.pathname);
+  $('#email').value = ''; showGate('gEmail');
+};
+/* El reproductor no deja abrir el video en otra pestaña (la esquina queda tapada) */
+$('#player').addEventListener('contextmenu', e => e.preventDefault());
+
+/* ===================== Arranque ===================== */
+if(!window.supabase){ showGate('gEmail', 'No pudimos cargar el aula. Revisá tu conexión y recargá la página.', true); return; }
+sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
+sb.auth.onAuthStateChange((ev, session) => {
+  if(ev === 'SIGNED_IN' && session && !started) boot(session.user.email);
+  if(ev === 'SIGNED_OUT'){ started = false; }
+});
+(async () => {
+  try{
+    const { data: { session } } = await sb.auth.getSession();
+    if(session) boot(session.user.email); else showGate('gEmail');
+  }catch(e){ showGate('gEmail'); }
+})();
+})();
+</script>
+</body>
+</html>
