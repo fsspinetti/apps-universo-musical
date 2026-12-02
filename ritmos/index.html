@@ -364,7 +364,7 @@ async function loadContent(email){
   $('#emailNo').textContent = email || ''; showGate('gNo', error ? 'No pudimos cargar los ritmos. Probá de nuevo en un rato.' : '');
 }
 async function sendCode(){
-  const email = $('#email').value.trim().toLowerCase();
+  const email = $('#email').value.trim().toLowerCase().replace(/[.\s]+$/, ''); // sin punto ni espacios al final (el celular a veces agrega «.» con el doble espacio)
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ $('#gMsg').textContent='Revisá el correo: parece que está mal escrito.'; return; }
   $('#btnEmail').disabled = true; $('#gMsg').textContent = 'Buscando tu compra…';
   const { data: ok, error } = await sb.rpc('es_comprador', { correo: email, app: 'ritmos' });

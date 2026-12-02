@@ -490,7 +490,7 @@ function showGate(which, msg='', err=false){
 }
 async function sendCode(ev){
   if(ev) ev.preventDefault();
-  const email = $('#email').value.trim().toLowerCase();
+  const email = $('#email').value.trim().toLowerCase().replace(/[.\s]+$/, ''); // sin punto ni espacios al final (el celular a veces agrega «.» con el doble espacio)
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ $('#gMsg').textContent = 'Revisá el correo: parece que está mal escrito.'; $('#gMsg').classList.add('err'); return; }
   const b = $('#btnEmail'); b.disabled = true; $('#gMsg').classList.remove('err'); $('#gMsg').textContent = 'Buscando tu compra…';
   try{
