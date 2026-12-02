@@ -267,6 +267,16 @@ html.fs-on,html.fs-on body{overflow:hidden}
   .cover h3{font-size:24px}
   .hide-sm{display:none!important}
 }
+/* ===== Mis cursos: todas las aulas del mismo correo ===== */
+.ccard.otra .cover{aspect-ratio:auto;min-height:150px}
+.ccard.otra .cover h3{font-size:23px;line-height:1.1;padding-right:48px}
+.otras-no{margin-top:18px;text-align:left}
+.otras-no>p{color:var(--ink);font-weight:700;font-size:15px;margin-bottom:4px;text-align:center}
+.olink{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);text-decoration:none;margin-top:8px;font-weight:700;line-height:1.2}
+.olink .oi{width:34px;height:34px;color:var(--accent-text);flex:none}
+.olink .oi svg{width:34px;height:34px}
+.olink small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.olink .go{margin-left:auto;color:var(--accent-text);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -298,6 +308,7 @@ html.fs-on,html.fs-on body{overflow:hidden}
 
     <div id="gNo" hidden>
       <p>No encontramos una compra del curso de Charango Folclórico con <b id="emailNo"></b>. Probá con el correo que nos pasaste al comprar (el mismo con el que entrabas a la plataforma de antes).</p>
+      <div class="otras-no" id="noOtras" hidden><p>Con este correo tenés:</p><div id="noOtrasList"></div></div>
       <button class="btn primary block" id="tryAgain" type="button" style="margin-top:16px">Probar con otro correo</button>
       <div class="glinks"><a id="buyLink" target="_blank" rel="noopener">¿Todavía no lo tenés? Escribinos por WhatsApp</a></div>
     </div>
@@ -333,6 +344,10 @@ html.fs-on,html.fs-on body{overflow:hidden}
     </button>
     <div class="htitle">Tus cursos</div>
     <div class="grid" id="courses"></div>
+    <section id="otrasBox" hidden aria-labelledby="otrasT">
+      <div class="htitle" id="otrasT">También tenés</div>
+      <div class="grid" id="otras"></div>
+    </section>
     <section id="offersBox" hidden aria-labelledby="offersT">
       <div class="htitle" id="offersT">Sumá a tu aprendizaje</div>
       <p class="osub">Extras que todavía no tenés. Si los querés, los sumás en un minuto y se desbloquean acá mismo.</p>
@@ -481,7 +496,7 @@ async function sendCode(ev){
   try{
     const { data: ok, error } = await sb.rpc('es_comprador', { correo: email, app: APP });
     if(error) throw error;
-    if(!ok){ $('#emailNo').textContent = email; showGate('gNo'); return; }
+    if(!ok){ $('#emailNo').textContent = email; showGate('gNo'); mostrarOtrasNo(email, false); return; }
     const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname, data: { lang: 'es' } } });
     if(r.error){
       const rate = /rate|seconds|security purposes/i.test(r.error.message||'');
@@ -516,6 +531,59 @@ $('#resend').onclick = e => { e.preventDefault(); $('#email').value = userEmail;
 $('#tryAgain').onclick = async () => { try{ await sb.auth.signOut(); }catch(e){} started = false; showGate('gEmail'); };
 $('#buyLink').href = TIENDA;
 
+/* ===================== Mis cursos: todas las aulas del mismo correo ===================== */
+/* La sesión es una sola para todo apps.universomusical.online: el que entra a un aula ya está adentro de las demás. */
+const AULA_ICO = {
+  drum:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="21" rx="15" ry="5"/><path d="M9 21v12c0 2.8 6.7 5 15 5s15-2.2 15-5V21"/><path d="M13 25.5l5 10M20 26.8l3 10.6M28 26.8l-3 10.6M35 25.5l-5 10"/><path d="M30 5l-6 13M40 8l-12 11"/></svg>',
+  violin:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="5.5" r="2.2"/><path d="M22 7.7V17"/><path d="M22 17c-5.5 0-8.6 2.8-7.8 6.4.4 1.8 1.6 2.7 1.6 3.6-1.9 1-3.6 3.6-3 7.6C13.6 39.8 17.6 43 22 43s8.4-3.2 9.2-8.4c.6-4-1.1-6.6-3-7.6 0-.9 1.2-1.8 1.6-3.6.8-3.6-2.3-6.4-7.8-6.4z"/><path d="M22 17v19.5M19.2 36.5h5.6"/><path d="M17.8 29.2c-.9 1.2.9 2.6 0 3.8M26.2 29.2c.9 1.2-.9 2.6 0 3.8"/><path d="M41 6.5L33 45"/></svg>',
+  mic:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M17 14h5M17 19h5M17 24h5"/><path d="M11 23a13 13 0 0 0 26 0"/><path d="M24 36v7M17 43h14"/></svg>',
+  guitar:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M29.5 18.5 40 8"/><path d="M37.5 5.5l5 5"/><path d="M24.6 16.9c-2.5-1.5-6.2-1.1-8.3 1-1.3 1.3-1.6 3-1.6 4.2-1.6.3-3.3.9-4.6 2.2-3.1 3.1-2.8 8.5.7 12s8.9 3.8 12 .7c1.3-1.3 1.9-3 2.2-4.6 1.2 0 2.9-.3 4.2-1.6 2.1-2.1 2.5-5.8 1-8.3"/><circle cx="21.5" cy="26.5" r="3"/><path d="M15.5 33.5l3 3"/></svg>'
+};
+const AULAS = [
+  { app:'megapack', nombre:'MegaPack Folclórico', bajada:'Bombo legüero: chacarera, zamba y carnavalito, paso a paso.', ico:'drum' },
+  { app:'ritmos', nombre:'Entrenador de Ritmos', bajada:'Practicá los ritmos del bombo con metrónomo, a tu velocidad.', ico:'drum', tipo:'App de práctica' },
+  { app:'agustina', nombre:'Método Agustina', bajada:'Violín desde cero, tocando junto a Agus.', ico:'violin' },
+  { app:'violin-folclorico', nombre:'Violín Folclórico', bajada:'Del primer sonido a la chacarera y el gato, con Julián.', ico:'violin' },
+  { app:'canto', nombre:'Técnica Vocal', bajada:'Respiración, calentamiento y voz, con el Profe Mauri.', ico:'mic' },
+  { app:'guitarra-folclorica', nombre:'Guitarra Folclórica', bajada:'Acordes, rasguidos y arpegios desde cero, con Martín.', ico:'guitar' },
+  { app:'charango', nombre:'Charango Folclórico', bajada:'Acordes, técnica y tu primera canción, con Matías.', ico:'guitar' },
+  { app:'guitarra-electrica', nombre:'Guitarra Eléctrica', bajada:'El folclore llevado a la eléctrica, con Fernando.', ico:'guitar' }
+];
+let OTRAS = [];
+/* Qué aulas tiene un correo (Supabase responde solo con lo que compró) */
+async function aulasDe(email){
+  try{ const r = await sb.rpc('aulas_de', { correo: email }); if(!r.error && Array.isArray(r.data)) return r.data; }catch(e){}
+  try{ const r = await sb.from('app_contenido').select('app'); if(!r.error && Array.isArray(r.data)) return r.data.map(x => x.app); }catch(e){}
+  return [];
+}
+const otrasDe = apps => AULAS.filter(a => a.app !== APP && apps.indexOf(a.app) >= 0);
+const aulaUrl = (a, email) => '/' + a.app + '/' + (email ? '?correo=' + encodeURIComponent(email) : '');
+async function cargarOtras(){
+  const email = userEmail;
+  OTRAS = []; renderOtras();
+  const apps = await aulasDe(email);
+  if(!started || email !== userEmail) return;
+  OTRAS = otrasDe(apps); renderOtras();
+}
+function renderOtras(){
+  const box = $('#otrasBox'); if(!box) return;
+  box.hidden = !OTRAS.length;
+  $('#otras').innerHTML = OTRAS.map(a => `<article class="ccard otra">
+      <div class="cover"><span class="ico">${AULA_ICO[a.ico]}</span><small>${esc(a.tipo || 'Curso')}</small><h3>${esc(a.nombre)}</h3></div>
+      <div class="cbody"><p>${esc(a.bajada)}</p>
+        <a class="btn primary block" href="${esc(aulaUrl(a))}">Entrar ›</a></div></article>`).join('');
+}
+/* Pantalla «No encontramos una compra…»: si ese correo tiene otras aulas, se las mostramos */
+let noTok = 0;
+async function mostrarOtrasNo(email, adentro){
+  const tok = ++noTok;
+  $('#noOtras').hidden = true; $('#tryAgain').classList.add('primary');
+  const otras = otrasDe(await aulasDe(email));
+  if(tok !== noTok || $('#gNo').hidden || !otras.length) return;
+  $('#noOtrasList').innerHTML = otras.map(a => `<a class="olink" href="${esc(aulaUrl(a, adentro ? '' : email))}"><span class="oi">${AULA_ICO[a.ico]}</span><span>${esc(a.nombre)}<small>${esc(a.tipo || 'Curso')}</small></span><span class="go">Entrar ›</span></a>`).join('');
+  $('#noOtras').hidden = false; $('#tryAgain').classList.remove('primary');
+}
+
 /* ===================== Carga del curso ===================== */
 function index(){
   Object.keys(IDX).forEach(k => delete IDX[k]); Object.keys(ORDER).forEach(k => delete ORDER[k]);
@@ -540,13 +608,14 @@ async function boot(email){
     $('#retry').onclick = e => { e.preventDefault(); boot(userEmail); };
     return;
   }
-  if(!data || !data.datos){ $('#emailNo').textContent = userEmail; showGate('gNo'); return; }
+  if(!data || !data.datos){ $('#emailNo').textContent = userEmail; showGate('gNo'); mostrarOtrasNo(userEmail, true); return; }
   D = data.datos;
   BASE = (D.cursos || []).slice();
   OFERTAS = Array.isArray(D.ofertas) ? D.ofertas.filter(o => o && o.app && o.checkout) : [];
   OWNED = new Set();
   await refreshExtras(true);
   started = true;
+  cargarOtras();
   const pr = await sb.from('progreso').select('leccion').eq('app', APP);
   if(!pr.error && pr.data){ done = new Set(pr.data.map(r => r.leccion).filter(id => IDX[id])); store('hechas_'+APP, [...done]); }
   $('#gate').hidden = true; $('#app').hidden = false;
@@ -879,7 +948,7 @@ document.addEventListener('click', e => { if(!$('#menu').hidden && !$('#menu').c
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(fsOn){ setFs(false); return; } closeMenu(); closeSide(); } });
 $('#logout').onclick = async () => {
   try{ await sb.auth.signOut(); }catch(e){}
-  started = false; D = null; BASE = []; OFERTAS = []; OWNED = new Set(); stopVideo(); closeMenu();
+  started = false; D = null; BASE = []; OTRAS = []; renderOtras(); OFERTAS = []; OWNED = new Set(); stopVideo(); closeMenu();
   try{ Object.keys(localStorage).filter(k => k.startsWith('mp_hechas_') || k.startsWith('mp_ultima_') || k.startsWith('mp_compra_en_curso')).forEach(k => localStorage.removeItem(k)); }catch(e){}
   done = new Set(); history.replaceState(null, '', location.pathname);
   $('#email').value = ''; showGate('gEmail');
@@ -888,6 +957,8 @@ $('#logout').onclick = async () => {
 $('#player').addEventListener('contextmenu', e => e.preventDefault());
 
 /* ===================== Arranque ===================== */
+/* ?correo=… (viene de «Con este correo tenés») deja el correo ya escrito */
+try{ const q = new URLSearchParams(location.search).get('correo'); if(q){ $('#email').value = q.trim().toLowerCase(); history.replaceState(null, '', location.pathname + location.hash); } }catch(e){}
 if(!window.supabase){ showGate('gEmail', 'No pudimos cargar el aula. Revisá tu conexión y recargá la página.', true); return; }
 sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
 sb.auth.onAuthStateChange((ev, session) => {

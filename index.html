@@ -1,4 +1,306 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Apps · Universo Musical</title><meta name="robots" content="noindex">
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#f6efe3;color:#2b1d14;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px}a{display:block;margin-top:14px;padding:16px 22px;background:#b5512e;color:#fff;border-radius:14px;text-decoration:none;font-weight:700}</style></head>
-<body><div><h1>Apps de Universo Musical</h1><p>Herramientas para practicar.</p><a href="/megapack/">🎓 Aula del MegaPack Folclórico</a><a href="/agustina/">🎻 Aula del Método Agustina</a><a href="/ritmos/">🥁 Entrenador de Ritmos del Bombo Legüero</a></div></body></html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis cursos · Universo Musical</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F7F3EA">
+<link rel="icon" type="image/png" href="/canto/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/canto/img/apple-touch-icon.png">
+<script>
+/* Tema antes de pintar, para que no parpadee (el mismo que usan las aulas) */
+(function(){var t=null;try{t=localStorage.getItem('mp_tema')}catch(e){}
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+/* ===== Mis cursos · Universo Musical (hecho por Claude, 02/12/2026): una sola entrada para todas las aulas del mismo correo ===== */
+:root{--gold:#B78327;--gold2:#E5BE60;--font:Arial,"Helvetica Neue",Helvetica,sans-serif;--hdr-h:60px}
+[data-theme=light]{--bg:#F7F3EA;--surface:#FFFFFF;--surface2:#FBF8F1;--ink:#092321;--muted:#55645F;--line:#E6DDCA;--accent:#B78327;--accent-ink:#092321;--accent-soft:#F4E9CC;--accent-text:#8A6118;--hdr:rgba(255,255,255,.92);--shadow:0 1px 2px rgba(9,35,33,.06),0 10px 30px rgba(9,35,33,.07);--cover1:#092321;--cover2:#123A35}
+[data-theme=dark]{--bg:#061A18;--surface:#0C2724;--surface2:#10302C;--ink:#F3EEE2;--muted:#9FB0AA;--line:#1D3E39;--accent:#E5BE60;--accent-ink:#092321;--accent-soft:rgba(229,190,96,.13);--accent-text:#E5BE60;--hdr:rgba(6,26,24,.92);--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.3);--cover1:#0E322E;--cover2:#164842}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:var(--accent-text)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+svg{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-weight:700;font-size:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .08s;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.block{width:100%}
+.ibtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--surface);flex:none}
+.ibtn svg{width:20px;height:20px}
+/* Entrada */
+#gate{min-height:100vh;display:grid;place-items:center;padding:28px 18px}
+.gcard{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:26px 22px 22px;text-align:center}
+.glogo{width:190px;height:190px;margin:-6px auto 6px;background:#fff;border-radius:18px;padding:6px}
+.glogo img{width:100%;height:100%;object-fit:contain;display:block}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-text)}
+.gcard h1{font-size:25px;line-height:1.15;margin:6px 0 8px}
+.gcard p{color:var(--muted);font-size:16px}
+.gcard .gsub{font-size:15px;margin:-4px 0 10px}
+.inp{width:100%;height:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:18px;padding:0 16px;margin:18px 0 12px}
+.inp:focus{outline:none;border-color:var(--accent)}
+.inp.code{letter-spacing:.35em;text-align:center;font-size:26px;font-weight:700}
+.gmsg{min-height:22px;margin-top:12px;font-size:15px;color:var(--muted)}
+.gmsg.err{color:#C24A35}
+[data-theme=dark] .gmsg.err{color:#F08A75}
+.glinks{margin-top:14px;font-size:15px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.glinks a{font-weight:700}
+.gfoot{margin-top:18px;font-size:13px;color:var(--muted)}
+/* Encabezado */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:0 14px;padding-top:env(safe-area-inset-top);height:calc(var(--hdr-h) + env(safe-area-inset-top));background:var(--hdr);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.emblem{width:34px;height:34px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 1px var(--line)}
+.btitle{min-width:0}
+.btitle small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text)}
+.btitle b{display:block;font-size:17px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--accent);color:var(--accent-ink);flex:none;text-transform:uppercase}
+.menu{position:fixed;z-index:60;top:calc(var(--hdr-h) + env(safe-area-inset-top) + 6px);right:12px;width:min(340px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:16px}
+.menu .who{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.menu .who .avatar{width:48px;height:48px;font-size:20px}
+.menu .who small{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.menu .who b{display:block;font-size:16px;word-break:break-all;line-height:1.3}
+.menu .btn{margin-top:14px}
+/* Mis cursos */
+.home{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+.hello h1{font-size:28px;line-height:1.15}
+.hello p{color:var(--muted);margin-top:6px;max-width:620px}
+.htitle{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:30px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;text-align:left}
+.cover{position:relative;min-height:150px;background:radial-gradient(120% 140% at 100% 0%,var(--cover2) 0%,var(--cover1) 60%);color:#F7F3EA;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.cover::before,.cover::after{content:"";position:absolute;border:1.5px solid rgba(229,190,96,.35);border-radius:50%}
+.cover::before{width:190px;height:190px;right:-60px;top:-70px}
+.cover::after{width:120px;height:120px;right:-25px;top:-35px;border-color:rgba(229,190,96,.22)}
+.cover .ico{position:absolute;right:16px;top:14px;width:46px;height:46px;color:#E5BE60}
+.cover small{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E5BE60}
+.cover h3{font-size:23px;line-height:1.1;margin-top:2px;padding-right:48px}
+.cbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cbody p{color:var(--muted);font-size:15px;line-height:1.4}
+.cbody .btn{margin-top:auto}
+.hfoot{margin-top:40px;text-align:center;font-size:13px;color:var(--muted)}
+@media (max-width:560px){ .home{padding:20px 14px 50px} .hello h1{font-size:24px} }
+</style>
+</head>
+<body>
+
+<!-- ===================== ENTRADA ===================== -->
+<div id="gate">
+  <div class="gcard">
+    <div class="glogo"><img src="/canto/img/um-logo.webp" alt="Universo Musical, escuela de música para toda la familia" width="190" height="190"></div>
+    <div class="kicker">Aula virtual</div>
+    <h1>Mis cursos</h1>
+    <p class="gsub">Entrá una vez y encontrá todos tus cursos juntos</p>
+
+    <div id="gLoading"><p>Cargando…</p></div>
+
+    <form id="gEmail" hidden autocomplete="on">
+      <p>Entrá con el correo que usaste al comprar. Te mandamos un código para entrar, sin contraseñas.</p>
+      <label class="sr" for="email">Tu correo</label>
+      <input id="email" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
+      <button class="btn primary block" id="btnEmail" type="submit">Enviarme el código</button>
+    </form>
+
+    <form id="gCode" hidden>
+      <p>Te mandamos un código de 6 números a <b id="emailShow"></b>. Lo manda <b>"Tu código de acceso"</b>; si no lo ves, revisá Spam o Promociones.</p>
+      <label class="sr" for="code">Código</label>
+      <input id="code" class="inp code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+      <button class="btn primary block" id="btnCode" type="submit">Entrar</button>
+      <div class="glinks"><a href="#" id="otherEmail">Usar otro correo</a><a href="#" id="resend">Reenviar código</a></div>
+    </form>
+
+    <div id="gNo" hidden>
+      <p>No encontramos cursos comprados con <b id="emailNo"></b>. Probá con el correo que usaste al comprar.</p>
+      <button class="btn primary block" id="tryAgain" type="button" style="margin-top:16px">Probar con otro correo</button>
+      <div class="glinks"><a id="buyLink" href="https://wa.me/5493512137014" target="_blank" rel="noopener">¿Necesitás ayuda? Escribinos por WhatsApp</a></div>
+    </div>
+
+    <div class="gmsg" id="gMsg" role="status" aria-live="polite"></div>
+    <div class="gfoot">Universo Musical · Escuela de música para toda la familia</div>
+  </div>
+</div>
+
+<!-- ===================== MIS CURSOS ===================== -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <img class="emblem" src="/canto/img/um-emblema-192.png" alt="" width="34" height="34">
+      <div class="btitle"><small>Universo Musical</small><b>Mis cursos</b></div>
+    </div>
+    <button class="ibtn" id="themeBtn" aria-label="Cambiar entre modo claro y oscuro"></button>
+    <button class="avatar" id="avatarBtn" aria-label="Tu cuenta" aria-haspopup="true" aria-expanded="false"></button>
+  </header>
+  <main class="home">
+    <div class="hello">
+      <h1>¡Hola! 👋</h1>
+      <p id="helloP">Estos son tus cursos. Tocá «Entrar» en el que quieras: ya quedás adentro, sin pedir otro código.</p>
+    </div>
+    <div class="htitle">Tus cursos</div>
+    <div class="grid" id="cursos"></div>
+    <div class="hfoot">Universo Musical · Escuela de música para toda la familia</div>
+  </main>
+</div>
+
+<div class="menu" id="menu" hidden role="dialog" aria-label="Tu cuenta">
+  <div class="who"><div class="avatar" id="mAvatar"></div><div><small>Tu cuenta</small><b id="mEmail"></b></div></div>
+  <button class="btn block" id="logout" type="button">Cerrar sesión</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const SB_URL = 'https://bvtwkydyvwqykaospttb.supabase.co';
+const SB_KEY = 'sb_publishable_e9hDzz5gHw9wppVF5PCb_Q_wYzxcfis';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON = {
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+  drum:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="21" rx="15" ry="5"/><path d="M9 21v12c0 2.8 6.7 5 15 5s15-2.2 15-5V21"/><path d="M13 25.5l5 10M20 26.8l3 10.6M28 26.8l-3 10.6M35 25.5l-5 10"/><path d="M30 5l-6 13M40 8l-12 11"/></svg>',
+  violin:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="5.5" r="2.2"/><path d="M22 7.7V17"/><path d="M22 17c-5.5 0-8.6 2.8-7.8 6.4.4 1.8 1.6 2.7 1.6 3.6-1.9 1-3.6 3.6-3 7.6C13.6 39.8 17.6 43 22 43s8.4-3.2 9.2-8.4c.6-4-1.1-6.6-3-7.6 0-.9 1.2-1.8 1.6-3.6.8-3.6-2.3-6.4-7.8-6.4z"/><path d="M22 17v19.5M19.2 36.5h5.6"/><path d="M17.8 29.2c-.9 1.2.9 2.6 0 3.8M26.2 29.2c.9 1.2-.9 2.6 0 3.8"/><path d="M41 6.5L33 45"/></svg>',
+  mic:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M17 14h5M17 19h5M17 24h5"/><path d="M11 23a13 13 0 0 0 26 0"/><path d="M24 36v7M17 43h14"/></svg>',
+  guitar:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M29.5 18.5 40 8"/><path d="M37.5 5.5l5 5"/><path d="M24.6 16.9c-2.5-1.5-6.2-1.1-8.3 1-1.3 1.3-1.6 3-1.6 4.2-1.6.3-3.3.9-4.6 2.2-3.1 3.1-2.8 8.5.7 12s8.9 3.8 12 .7c1.3-1.3 1.9-3 2.2-4.6 1.2 0 2.9-.3 4.2-1.6 2.1-2.1 2.5-5.8 1-8.3"/><circle cx="21.5" cy="26.5" r="3"/><path d="M15.5 33.5l3 3"/></svg>'
+};
+/* Las mismas aulas que lista cada aula en «También tenés» */
+const AULAS = [
+  { app:'megapack', nombre:'MegaPack Folclórico', bajada:'Bombo legüero: chacarera, zamba y carnavalito, paso a paso.', ico:'drum' },
+  { app:'ritmos', nombre:'Entrenador de Ritmos', bajada:'Practicá los ritmos del bombo con metrónomo, a tu velocidad.', ico:'drum', tipo:'App de práctica' },
+  { app:'agustina', nombre:'Método Agustina', bajada:'Violín desde cero, tocando junto a Agus.', ico:'violin' },
+  { app:'violin-folclorico', nombre:'Violín Folclórico', bajada:'Del primer sonido a la chacarera y el gato, con Julián.', ico:'violin' },
+  { app:'canto', nombre:'Técnica Vocal', bajada:'Respiración, calentamiento y voz, con el Profe Mauri.', ico:'mic' },
+  { app:'guitarra-folclorica', nombre:'Guitarra Folclórica', bajada:'Acordes, rasguidos y arpegios desde cero, con Martín.', ico:'guitar' },
+  { app:'charango', nombre:'Charango Folclórico', bajada:'Acordes, técnica y tu primera canción, con Matías.', ico:'guitar' },
+  { app:'guitarra-electrica', nombre:'Guitarra Eléctrica', bajada:'El folclore llevado a la eléctrica, con Fernando.', ico:'guitar' }
+];
+let sb = null, userEmail = '', shown = false;
+
+/* Tema */
+function setTheme(t, save){
+  document.documentElement.setAttribute('data-theme', t);
+  const meta = document.querySelector('meta[name=theme-color]'); if(meta) meta.setAttribute('content', t==='dark' ? '#061A18' : '#F7F3EA');
+  $('#themeBtn').innerHTML = t==='dark' ? ICON.sun : ICON.moon;
+  $('#themeBtn').setAttribute('aria-label', t==='dark' ? 'Pasar a modo claro' : 'Pasar a modo oscuro');
+  if(save){ try{ localStorage.setItem('mp_tema', t); }catch(e){} }
+}
+const theme = () => document.documentElement.getAttribute('data-theme');
+$('#themeBtn').onclick = () => setTheme(theme()==='dark' ? 'light' : 'dark', true);
+setTheme(theme(), false);
+
+/* Entrada */
+function showGate(which, msg='', err=false){
+  ['gLoading','gEmail','gCode','gNo'].forEach(id => $('#'+id).hidden = id!==which);
+  $('#gate').hidden = false; $('#app').hidden = true; $('#menu').hidden = true;
+  const m = $('#gMsg'); m.textContent = msg; m.classList.toggle('err', !!err);
+}
+async function aulasDe(email){
+  const r = await sb.rpc('aulas_de', { correo: email });
+  if(r.error) throw r.error;
+  const apps = Array.isArray(r.data) ? r.data : [];
+  return AULAS.filter(a => apps.indexOf(a.app) >= 0);
+}
+async function sendCode(ev){
+  if(ev) ev.preventDefault();
+  const email = $('#email').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ $('#gMsg').textContent = 'Revisá el correo: parece que está mal escrito.'; $('#gMsg').classList.add('err'); return; }
+  const b = $('#btnEmail'); b.disabled = true; $('#gMsg').classList.remove('err'); $('#gMsg').textContent = 'Buscando tus cursos…';
+  try{
+    const mias = await aulasDe(email);
+    if(!mias.length){ $('#emailNo').textContent = email; showGate('gNo'); return; }
+    const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname, data: { lang: 'es' } } });
+    if(r.error){
+      const rate = /rate|seconds|security purposes/i.test(r.error.message||'');
+      $('#gMsg').textContent = rate ? 'Ya te mandamos un código hace instantes. Esperá un minuto y probá de nuevo.' : 'No pudimos mandar el código. Probá de nuevo en un rato.';
+      $('#gMsg').classList.add('err'); return;
+    }
+    userEmail = email; $('#emailShow').textContent = email; $('#code').value = '';
+    showGate('gCode'); setTimeout(()=>$('#code').focus(), 120);
+  }catch(e){
+    $('#gMsg').textContent = 'Hubo un problema de conexión. Probá de nuevo en un momento.'; $('#gMsg').classList.add('err');
+  }finally{ b.disabled = false; }
+}
+let verifying = false;
+async function checkCode(ev){
+  if(ev) ev.preventDefault();
+  if(verifying) return;
+  const token = $('#code').value.replace(/\D/g,'');
+  if(token.length < 6){ $('#gMsg').textContent = 'El código tiene 6 números.'; $('#gMsg').classList.add('err'); return; }
+  verifying = true;
+  const b = $('#btnCode'); b.disabled = true; $('#gMsg').classList.remove('err'); $('#gMsg').textContent = 'Verificando…';
+  let error = null;
+  try{ ({ error } = await sb.auth.verifyOtp({ email: userEmail, token, type: 'email' })); }catch(e){ error = e; }
+  b.disabled = false; verifying = false;
+  if(error){ $('#gMsg').textContent = 'Ese código no es correcto o ya venció. Revisalo o pedí uno nuevo.'; $('#gMsg').classList.add('err'); return; }
+  mostrar(userEmail);
+}
+$('#gEmail').addEventListener('submit', sendCode);
+$('#gCode').addEventListener('submit', checkCode);
+$('#code').addEventListener('input', e => { const v = e.target.value.replace(/\D/g,''); if(v.length===6) checkCode(); });
+$('#otherEmail').onclick = e => { e.preventDefault(); showGate('gEmail'); setTimeout(()=>$('#email').focus(), 100); };
+$('#resend').onclick = e => { e.preventDefault(); $('#email').value = userEmail; sendCode(); };
+$('#tryAgain').onclick = async () => { try{ await sb.auth.signOut(); }catch(e){} shown = false; showGate('gEmail'); };
+
+/* Mis cursos */
+let loading = false;
+async function mostrar(email){
+  if(loading || shown) return;
+  loading = true;
+  userEmail = (email||'').toLowerCase();
+  showGate('gLoading', 'Buscando tus cursos…');
+  let mias = null;
+  try{ mias = await aulasDe(userEmail); }catch(e){}
+  loading = false;
+  if(mias === null){
+    showGate('gLoading', '', true);
+    $('#gMsg').innerHTML = 'No pudimos abrir tus cursos. Revisá tu conexión y <a href="#" id="retry">probá de nuevo</a>.';
+    $('#retry').onclick = e => { e.preventDefault(); mostrar(userEmail); };
+    return;
+  }
+  if(!mias.length){ $('#emailNo').textContent = userEmail; showGate('gNo'); return; }
+  shown = true;
+  $('#cursos').innerHTML = mias.map(a => `<article class="ccard">
+      <div class="cover"><span class="ico">${ICON[a.ico]}</span><small>${esc(a.tipo || 'Curso')}</small><h3>${esc(a.nombre)}</h3></div>
+      <div class="cbody"><p>${esc(a.bajada)}</p>
+        <a class="btn primary block" href="/${a.app}/">Entrar ›</a></div></article>`).join('');
+  $('#helloP').textContent = mias.length === 1 ? 'Este es tu curso. Tocá «Entrar»: ya quedás adentro, sin pedir otro código.' : 'Estos son tus cursos. Tocá «Entrar» en el que quieras: ya quedás adentro, sin pedir otro código.';
+  const ini = userEmail[0] || '?';
+  $('#avatarBtn').textContent = ini; $('#mAvatar').textContent = ini; $('#mEmail').textContent = userEmail;
+  $('#gate').hidden = true; $('#app').hidden = false;
+}
+
+/* Cuenta */
+function closeMenu(){ $('#menu').hidden = true; $('#avatarBtn').setAttribute('aria-expanded','false'); }
+$('#avatarBtn').onclick = e => { e.stopPropagation(); const h = !$('#menu').hidden; $('#menu').hidden = h; $('#avatarBtn').setAttribute('aria-expanded', String(!h)); };
+document.addEventListener('click', e => { if(!$('#menu').hidden && !$('#menu').contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+$('#logout').onclick = async () => {
+  try{ await sb.auth.signOut(); }catch(e){}
+  shown = false; closeMenu();
+  try{ Object.keys(localStorage).filter(k => k.startsWith('mp_hechas_') || k.startsWith('mp_ultima_') || k.startsWith('mp_compra_en_curso')).forEach(k => localStorage.removeItem(k)); }catch(e){}
+  $('#email').value = ''; showGate('gEmail');
+};
+
+/* Arranque */
+try{ const q = new URLSearchParams(location.search).get('correo'); if(q){ $('#email').value = q.trim().toLowerCase(); history.replaceState(null, '', location.pathname + location.hash); } }catch(e){}
+if(!window.supabase){ showGate('gEmail', 'No pudimos cargar la página. Revisá tu conexión y recargá.', true); return; }
+sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
+sb.auth.onAuthStateChange((ev, session) => {
+  if(ev === 'SIGNED_IN' && session && !shown) mostrar(session.user.email);
+  if(ev === 'SIGNED_OUT'){ shown = false; }
+});
+(async () => {
+  try{
+    const { data: { session } } = await sb.auth.getSession();
+    if(session) mostrar(session.user.email); else showGate('gEmail');
+  }catch(e){ showGate('gEmail'); }
+})();
+})();
+</script>
+</body>
+</html>
