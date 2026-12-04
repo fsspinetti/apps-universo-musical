@@ -121,6 +121,7 @@ svg{display:block}
 .player .loading span,.vm-body .loading span{display:block;width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#E5BE60;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .player .shield{position:absolute;top:0;right:0;width:84px;height:68px;z-index:2}
+.player.vt .shield,.player.vt .fsbtn{display:none}
 /* Celular: el video se ve en la página con sus controles. Drive los dibuja para una pantalla más alta,
    así que el reproductor se dibuja más grande y se achica para que entre entero en la cajita (fitFrame).
    El botón de abajo a la derecha lo pasa a pantalla completa. */
@@ -406,6 +407,7 @@ html.fs-on,html.fs-on body{overflow:hidden}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://media.universomusical.online/insertar.js"></script>
 <script>
 /* ===================== Configuración ===================== */
 const SB_URL = 'https://bvtwkydyvwqykaospttb.supabase.co';
@@ -718,16 +720,27 @@ function swapFrame(f, url, id){
 }
 function stopVideo(){ const f = $('#frame'); if(f.getAttribute('src')) swapFrame(f, null); setFs(false, true); }
 const driveUrl = l => 'https://drive.google.com/file/d/' + encodeURIComponent(l.drive) + '/preview';
+/* Videoteca (media.universomusical.online, 04/12/2026): si la clase tiene «vt», se ve con el reproductor propio.
+   Drive queda de respaldo: si insertar.js no carga, o con ?drive=1 en la dirección, se usa el visor de Drive como antes. */
+const VT_ORIGEN = 'https://media.universomusical.online';
+const usaVideoteca = l => !!(l && l.vt && (l.tipo || 'video') === 'video' && window.Videoteca && !/[?&]drive=1\b/.test(location.search));
+const vtUrl = l => VT_ORIGEN + '/e/' + encodeURIComponent(l.vt);
 /* En el celular, Drive dibuja su reproductor para una pantalla alta: en la cajita 16:9 le quedaban
    cortados los controles. Ahí el video se ajusta para que entren (fitFrame) y tiene botón de pantalla completa. */
 function phoneUI(){ try{ return matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }catch(e){ return false; } }
 function setFrame(l){
   const f = $('#frame'), p = $('#player');
-  const fit = (l.tipo || 'video') === 'video' && phoneUI();
+  const vt = usaVideoteca(l);
+  const fit = !vt && (l.tipo || 'video') === 'video' && phoneUI();
   p.classList.toggle('pdf', l.tipo === 'pdf');
   p.classList.toggle('fit', fit);
+  p.classList.toggle('vt', vt);
   if(!fit) setFs(false);
-  if(f.dataset.id !== l.id) swapFrame(f, driveUrl(l), l.id).title = l.titulo;
+  if(f.dataset.id !== l.id){
+    const n = swapFrame(f, vt ? vtUrl(l) : driveUrl(l), l.id);
+    n.title = l.titulo;
+    if(vt) n.dataset.vt = l.vt; else delete n.dataset.vt;
+  }
   fitFrame();
 }
 $('#reloadBtn').onclick = () => { const f = $('#frame'); if(f.getAttribute('src')) swapFrame(f, f.getAttribute('src'), f.dataset.id); };
@@ -928,6 +941,9 @@ $('#player').addEventListener('contextmenu', e => e.preventDefault());
 try{ const q = new URLSearchParams(location.search).get('correo'); if(q){ $('#email').value = q.trim().toLowerCase(); history.replaceState(null, '', location.pathname + location.hash); } }catch(e){}
 if(!window.supabase){ showGate('gEmail', 'No pudimos cargar el aula. Revisá tu conexión y recargá la página.', true); return; }
 sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
+if(window.Videoteca) Videoteca.conectar({ supabase: sb,
+  alTerminar: () => { if(cur.l && !done.has(cur.l)) toggleDone(cur.l); },
+  alPantalla: (v, on) => setFs(on) });
 sb.auth.onAuthStateChange((ev, session) => {
   if(ev === 'SIGNED_IN' && session && !started) boot(session.user.email);
   if(ev === 'SIGNED_OUT'){ started = false; }
