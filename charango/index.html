@@ -422,6 +422,7 @@ html.fs-on,html.fs-on body{overflow:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://media.universomusical.online/insertar.js"></script>
+<script src="/comun/vender.js"></script>
 <script>
 /* ===================== Configuración ===================== */
 const SB_URL = 'https://bvtwkydyvwqykaospttb.supabase.co';
@@ -630,6 +631,10 @@ async function boot(email){
 /* ===================== Extras (upsells): con candado hasta que los compra ===================== */
 const precio = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' pesos';
 const buyUrl = o => o.checkout + (o.checkout.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(userEmail);
+/* Ofertas dentro del aula (tarjeta «Tu próximo aprendizaje» y ventana de otros cursos): /comun/vender.js */
+if(window.Vender) Vender.iniciar({ app: APP, ofertas: () => OFERTAS.filter(o => !OWNED.has(o.app)), comprar: o => buyUrl(o),
+  precio: o => precio(o.precio), alComprar: () => { store('compra_en_curso_'+APP, Date.now()); startWatch(); },
+  propias: () => [APP].concat(OTRAS.map(a => a.app)), catalogo: AULAS, icono: k => AULA_ICO[k] });
 /* Pide el contenido de los extras: Supabase solo devuelve los que este correo compró */
 async function refreshExtras(silent){
   let rows = [];
@@ -853,6 +858,7 @@ function showLesson(id){
   if(changedCourse){ openMods = new Set([m.id]); query = ''; $('#q').value = ''; }
   else openMods.add(m.id);
   renderDone(); renderSide(true);
+  if(window.Vender) Vender.alAbrirClase({ primeraDelModulo: !!m.lecciones[0] && m.lecciones[0].id === id });
   if(window.innerWidth < 1024) window.scrollTo({ top: 0 });
 }
 function renderDone(){
