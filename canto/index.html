@@ -628,7 +628,8 @@ async function boot(email){
 }
 
 /* ===================== Extras (upsells): con candado hasta que los compra ===================== */
-const precio = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' pesos';
+/* Canto se vende en dólares (el checkout lo pasa a pesos para Argentina) */
+const precio = n => 'US$ ' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const buyUrl = o => o.checkout + (o.checkout.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(userEmail);
 /* Ofertas dentro del aula (tarjeta «Tu próximo aprendizaje» y ventana de otros cursos): /comun/vender.js */
 if(window.Vender) Vender.iniciar({ app: APP, ofertas: () => OFERTAS.filter(o => !OWNED.has(o.app)), comprar: o => buyUrl(o),
