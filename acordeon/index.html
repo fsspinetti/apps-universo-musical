@@ -162,6 +162,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .pad.acorde{background:var(--red);color:#fff;box-shadow:0 6px 0 var(--red2)}
 .pad:active,.pad.press{transform:translateY(3px);box-shadow:none}
 .score{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.lvl{font-weight:800;font-size:13px;color:var(--mut);margin-top:8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:6px 0 10px}
+.chip{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#2f1820;font-weight:800;font-size:15px}
+.chip.ok{border-color:var(--gold);color:var(--gold)}
+.chip.on{background:var(--ink);color:#1c0e12;border-color:var(--ink)}
 .grade{font-weight:800;font-size:24px;min-height:1.4em;text-align:center}
 .stars{font-size:38px;letter-spacing:6px;text-align:center;color:var(--gold);min-height:1.2em}
 </style>
@@ -186,7 +191,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 </style>
 <section class="map" id="map" aria-labelledby="mapt">
   <h2 id="mapt">El mapa del curso</h2>
-  <p>12 ritmos, 2 lecciones por ritmo. En la primera aprendés el ritmo de la mano izquierda; en la segunda, una canción completa con melodía. Cada lección termina con un desafío: cuando sacás 2 estrellas, está aprobada.</p>
+  <p>12 ritmos. En cada uno: el ritmo de la mano izquierda, una canción completa con melodía y un banco de 20 patrones para acompañar, de inicial a avanzado (260 patrones en total, con los 20 de tango). Cada lección termina con un desafío: con 2 estrellas, está aprobada.</p>
   <div class="mods" id="mods"></div>
 </section>
 
@@ -343,7 +348,6 @@ const MODS=[
  {n:'Chacarera',reg:'Santiago del Estero',ls:['chacarera-1','chacarera-2']},
  {n:'Carnavalito y huayno',reg:'Quebrada y Puna',ls:['carnavalito-1','carnavalito-2']},
  {n:'Milonga y tango',reg:'Río de la Plata',ls:['milonga-1','tango-2']}];
-const ORDER=MODS.flatMap(m=>m.ls);
 function prepare(l){
   if(l._prog)return l;
   l._prog=l.prog.split(' ').map(chord);
@@ -354,6 +358,71 @@ function prepare(l){
   return l;
 }
 LESSONS.forEach(prepare);
+
+/* ---------- 20 patterns per rhythm ----------
+   B bajo · b bajo alterno (5ª, fila de abajo) · c contrabajo (3ª) · u bajo de arriba (4ª) · A acorde · a acorde suave · X bajo y acorde juntos · - silencio
+   Inicial 1-7 · Intermedio 8-14 · Avanzado 15-20 */
+const BANKS=[
+{id:'patrones-cuarteto',base:'primeros',n:'cuarteto',list:[
+['Tunga-tunga','BAbA'],['Siempre la fundamental','BABA'],['Bajo y tres acordes','BAAA'],['Acorde suave y fuerte','BabA'],['Con contrabajo','BAcA'],['Quinta y tercera','BAbABAcA'],['Silencio en el y','B-bA'],
+['Golpe en el 1','XAbA'],['Bajo de arriba','BAuA'],['3-3-2 cuartetero','BAAbAAbA'],['Solo bajos','B-b-'],['Respiro en el 2','BA-A'],['Arrancar en el y','-AbA'],['Paseo de bajos','BAuAbAcA'],
+['Remate doble','BAbAXAXA'],['Acento y eco','XabA'],['Eco','BAaA'],['Síncopa','B-AAbAbA'],['Bajo que cambia','BAbAcAbA'],['Corte final','BAbAX---']]},
+{id:'patrones-cumbia',base:'cumbia-1',n:'cumbia',list:[
+['Chucu-chucu','BA-AbA-A'],['Bajo en los cuatro','BAbABAbA'],['Sin bajo alterno','BA-ABA-A'],['Chucu doble','BAAAbAAA'],['Con contrabajo','BA-AcA-A'],['Bajo sincopado','BA-bBA-A'],['Acordes suaves','Ba-abA-a'],
+['Golpe en el 4','BA-AbAXA'],['Respiro en el 1','-A-AbA-A'],['Caminando','BA-AbA-AcA-AuA-A'],['Bajo anticipado','BA-AbA-b'],['Tresillo cumbiero','B-AB-AbA'],['Acordes picados','BAaAbAaA'],['Respiro en el 2','BA--bA-A'],
+['Contrapunto','BAbAcAuA'],['Puente','BA-AbA-AuA-AbA-A'],['Acento','XA-AbA-A'],['Remate','BA-AbA-AXAXAX---'],['Arrastre','B-AAb-AA'],['Final','BA-AbA-AX-------']]},
+{id:'patrones-chamame',base:'chamame-1',n:'chamamé',list:[
+['Arrastre','B-A-A-b-A-A-'],['Siempre la fundamental','B-A-A-B-A-A-'],['Contado en dos','B-Ab-Ab-Ab-A'],['Sesquiáltera','B-Ab-AB-A-A-'],['Doble acorde','B-AA-Ab-AA-A'],['Con contrabajo','B-A-A-c-A-A-'],['Acordes suaves','B-a-A-b-a-A-'],
+['Chamamé lento','B---A-b---A-'],['Golpe en el 1','X-A-A-b-A-A-'],['Bajo en el 5','B-A-bAB-A-bA'],['Acordes en cadena','B-AAA-b-AAA-'],['Silencio en la mitad','B-A---b-A---'],['Paseo','B-A-u-b-A-c-'],['Anticipo','B-A-AbB-A-Ab'],
+['Golpeado','X-A-A-X-A-A-'],['Puente','B-AuA-b-AcA-'],['Acorde en el 2','BA-A-AbA-A-A'],['Respuesta suave','B-A-A-b-a-a-'],['Remate','B-A-A-XAX-X-'],['Final','B-A-A-X-----']]},
+{id:'patrones-rasguido',base:'rasguido-1',n:'rasguido doble',list:[
+['Rasguido doble','B--Ab-A-'],['Siempre la fundamental','B--AB-A-'],['Con contrabajo','B--Ac-A-'],['Arrastre','B--Ab-AA'],['Acorde suave','B--ab-A-'],['Habanera','B--Ab---'],['Quinta y tercera','B--Ab-A-B--Ac-A-'],
+['Acorde extra','B-AAb-A-'],['Golpe en el 1','X--Ab-A-'],['Anticipo','B--Ab-Ab'],['Bajo de arriba','B--Ab-A-u--Ab-A-'],['Respiro','B---b-A-'],['Doble acorde','B--AbAA-'],['Cantado lento','B--A----'],
+['Bajos caminantes','B--Ab-A-c--Au-A-'],['Contratiempo','-A-Ab-A-'],['Corte','B--AX---'],['Sincopado','B-A-bA-A'],['Remate','B--Ab-A-X--AX-X-'],['Final','B--Ab-A-X-------']]},
+{id:'patrones-polca',base:'polca-1',n:'polca y galopa',list:[
+['Seis contra tres','B-Ab-AB-A-A-'],['Todo en dos','B-Ab-AB-Ab-A'],['Todo en tres','B-A-A-b-A-A-'],['Galopa','B-AbAAB-A-A-'],['Con contrabajo','B-Ac-AB-A-A-'],['Acordes suaves','B-ab-aB-A-A-'],['Golpe en el 1','X-Ab-AX-A-A-'],
+['Doble acorde','BAAbAAB-A-A-'],['Al revés','B-A-A-B-Ab-A'],['Solo bajos','B--b--B-b-B-'],['Picado','BAAbAABAAbAA'],['Respiro','B-Ab--B-A---'],['Paseo','B-Ab-Au-Ac-A'],['Anticipo','B-Ab-AB-A-Ab'],
+['Acento en el 3','B-Xb-AB-X-A-'],['Puente','B-Au-Ab-Ac-A'],['Corrido','BAbAbAB-A-A-'],['Eco','B-Ab-AB-a-a-'],['Remate','B-Ab-AX-X-X-'],['Final','B-Ab-AX-----']]},
+{id:'patrones-chamarrita',base:'chamarrita-1',n:'chamarrita',list:[
+['Vaivén','B-A-AAb-A-AA'],['Siempre la fundamental','B-A-AAB-A-AA'],['Simple','B-A-A-b-A-A-'],['Con contrabajo','B-A-AAc-A-AA'],['Acordes suaves','B-a-AAb-a-AA'],['Acorde en el 2','BAA-AAbAA-AA'],['Respiro','B---AAb---AA'],
+['Golpe en el 1','X-A-AAX-A-AA'],['Ola larga','B-AAAAb-AAAA'],['Bajo en el 4','B-AbAAB-AbAA'],['Paseo','B-AuAAb-AcAA'],['Respuesta suave','B-A-AAb-a-aa'],['Anticipo','B-A-AbB-A-Ab'],['Bajo fijo','B-A-A-B-A-A-'],
+['Contratiempo','-A-AAAb-A-AA'],['Doble bajo','BbA-AAbBA-AA'],['Sesquiáltera','B-AA-AB-A-AA'],['Golpe al final','B-A-AXb-A-AX'],['Remate','B-A-AAX-X-X-'],['Final','B-A-AAX-----']]},
+{id:'patrones-vals',base:'vals-1',n:'valsecito',list:[
+['Bum, pa, pa','BAAbAA'],['Siempre la fundamental','BAABAA'],['Con contrabajo','BAAcAA'],['Acordes suaves','BAabAa'],['Respiro en el 3','BA-bA-'],['Respiro en el 2','B-Ab-A'],['Golpe en el 1','XAAbAA'],
+['Bajo doble','BBAbbA'],['Contratiempo','B-AAbA'],['Bajo de arriba','BAAuAA'],['Bajos que caminan','BAubAc'],['Solo bajos','B--b--'],['Acordes en el 1','XAAXAA'],['Respiro largo','BAA---'],
+['Tercera y quinta','BAcBAb'],['Rueda','BAbBAc'],['Valseado','BAAbA-'],['Eco','BAAbaa'],['Remate','BAAX-X'],['Final','BAAX--']]},
+{id:'patrones-ranchera',base:'ranchera-1',n:'ranchera',list:[
+['Ranchera','BAAbAA'],['Marcada','XAAbAA'],['Siempre la fundamental','BAABAA'],['Con contrabajo','BAAcAA'],['Acento en el 2','BAaBAa'],['Suave y fuerte','BaAbaA'],['Respiro en el 2','B-Ab-A'],
+['Respiro en el 3','BA-bA-'],['Golpes en el 1','XAAXAA'],['Bajo de arriba','BAAuAA'],['Bajos que caminan','BAubAc'],['Bajo doble','BBAbbA'],['Bajo de llegada','BAAbAb'],['Pausa del bajo','BAA-AA'],
+['Solo bajos','B--b--'],['Tercera y quinta','BAcBAb'],['Golpe seco','XA-XA-'],['Eco','BAAbaa'],['Remate','BAAX-X'],['Final','BAAX--']]},
+{id:'patrones-zamba',base:'zamba-1',n:'zamba',list:[
+['Paso de zamba','B--A-Ab--A-A'],['Siempre la fundamental','B--A-AB--A-A'],['Con contrabajo','B--A-Ac--A-A'],['Acordes suaves','B--a-Ab--a-A'],['Sesquiáltera','B-A-A-b--A-A'],['Golpe en el 1','X--A-Ab--A-A'],['Respiro','B--A--b--A--'],
+['Acorde en el 3','B-AA-Ab-AA-A'],['Arrastre','B--AAAb--AAA'],['Bajo en el 4','B--b-AB--b-A'],['Paseo','B--u-Ab--c-A'],['Anticipo','B--A-Ab--A-B'],['Acento','B--X-Ab--X-A'],['Picada','BA-A-AbA-A-A'],
+['Rasguido de zamba','B-AAAAb-AAAA'],['Seco','B--A--B--A--'],['Eco','B--A-Ab--a-a'],['Bajos dobles','BB-A-Abb-A-A'],['Remate','B--A-AX--X--'],['Final','B--A-AX-----']]},
+{id:'patrones-chacarera',base:'chacarera-1',n:'chacarera',list:[
+['Chacarera','B-AA-Ab-AA-A'],['Siempre la fundamental','B-AA-AB-AA-A'],['Con contrabajo','B-AA-Ac-AA-A'],['Acordes suaves','B-aA-Ab-aA-A'],['Golpe en el 1','X-AA-AX-AA-A'],['Al estilo bombo','B-AbA-B-AbA-'],['Sesquiáltera','B-AA-AB-A-A-'],
+['Picada','BAAA-AbAAA-A'],['Respiro','B-AA--b-AA--'],['Bajo en el 4','B-AbAAB-AbAA'],['Bajo de arriba','B-AA-Au-AA-A'],['Paseo','B-Au-Ab-Ac-A'],['Anticipo','B-AA-bB-AA-b'],['Acento en el 3','B-XA-Ab-XA-A'],
+['Seca','B-A--Ab-A--A'],['Doble bajo','BbAA-AbBAA-A'],['Contratiempo','-AAA-Ab-AA-A'],['Eco','B-AA-Ab-aa-a'],['Remate','B-AA-AX-X-X-'],['Final','B-AA-AX-----']]},
+{id:'patrones-carnavalito',base:'carnavalito-1',n:'carnavalito y huayno',list:[
+['Huayno','B-AAb-AA'],['Siempre la fundamental','B-AAB-AA'],['Con contrabajo','B-AAc-AA'],['Acordes suaves','B-aab-aa'],['Golpe en el 1','X-AAb-AA'],['Simple','B-A-b-A-'],['Picado','BAAAbAAA'],
+['Respiro','B-AA----'],['Caminando','B-AAb-AAc-AAu-AA'],['Saltado','B-AAbA-A'],['Bajo doble','B-BAb-bA'],['Anticipo','B-AAb-Ab'],['Acento','B-XAb-XA'],['Contratiempo','-AAAb-AA'],
+['Andino lento','B---b---'],['Paseo','B-AAu-AAc-AAb-AA'],['Eco','B-AAb-aa'],['Tresillo','B-AB-Ab-'],['Remate','B-AAb-AAX-X-X---'],['Final','B-AAb-AAX-------']]},
+{id:'patrones-milonga',base:'milonga-1',n:'milonga',list:[
+['Tres, tres y dos','B--A--A-b--A--A-'],['Siempre la fundamental','B--A--A-'],['Con contrabajo','B--A--A-c--A--A-'],['Acordes suaves','B--a--A-b--a--A-'],['Bajos en 3-3-2','B--b--B-'],['Golpe en el 1','X--A--A-'],['Ciudadana','B--A--b-B--A--c-'],
+['Respiro','B--A----'],['Bajo de arriba','B--A--A-u--A--A-'],['Bajos caminando','B--c--b-u--b--c-'],['Rasguido milonguero','BAAbAAbA'],['Anticipo','B--A--Ab'],['Acento','B--X--A-'],['Síncopa','B--A-A--'],
+['Muy lenta','B-------b-------'],['Doble acorde','B--AA-A-'],['Contratiempo','-A-A--A-'],['Eco','B--A--a-b--a--a-'],['Remate','B--A--A-X--X--X-'],['Final','B--A--A-X-------']]},
+{id:'patrones-tango',base:'tango-2',n:'tango',list:[
+['Básico','BAbA'],['Marcato en cuatro','XXXX'],['Marcato en dos','X-X-'],['Con contrabajo','BAcA'],['Acento en el 1','XabA'],['Síncopa','BA-A'],['Arrastre','aXbA'],
+['Caminando','BAbAcAuA'],['Línea de bajo','BcbuBcbu'],['Respiro','BA--'],['Tercera y quinta','BAcAbAcA'],['Golpe','X-bA'],['Anticipo','BAbX'],['Doble acorde','BAAA'],
+['Eco','BAba'],['Respuesta','BAbAX-X-'],['Yumba','aXaX'],['Síncopa larga','BA-A-AbA'],['Remate','BAbAXXX-'],['Final','BAbAX--X']]}
+];
+BANKS.forEach(bk=>{
+  const b=LESSONS.find(x=>x.id===bk.base);
+  const l={id:bk.id,mod:b.mod,bank:true,n:bk.n,t:'20 patrones de '+bk.n,meter:b.meter,steps:b.steps,beat:b.beat,count:b.count,prog:b.prog,pos:b.pos,bpm:b.bpm,target:b.target,mel:null,list:bk.list,pat:bk.list[0][1],_sel:0};
+  bk.list.forEach(([nm,p])=>{if(p.length!==l.steps&&p.length!==2*l.steps||/[^BbcuAaX-]/.test(p))console.error('patrón mal',bk.id,nm,p)});
+  prepare(l);LESSONS.push(l);MODS[b.mod].ls.push(l.id);
+});
+const ORDER=MODS.flatMap(m=>m.ls);
 
 /* ---------- stage: the accordion from the player's eyes ---------- */
 let inst='piano';try{inst=localStorage.getItem('acc-inst')||'piano'}catch(e){}
@@ -397,7 +466,7 @@ function drawHands(){
   $('rf').innerHTML=r;
   const y=ROWY.Do;
   let l=`<path d="M-30 ${y+50} L-60 340 L-20 340 L2 ${y+60} Z" fill="#eab48f" stroke="#8a4f35" stroke-width="1.5"/><ellipse cx="-14" cy="${y+20}" rx="24" ry="46" fill="#eab48f" stroke="#8a4f35" stroke-width="1.5"/>`;
-  l+=finger('lf5',2,y+48,42,y+56,5,11)+finger('lf4',4,y+30,82,y+30,4,12)+finger('lf3',4,y+12,82,y,3,13);
+  l+=finger('lf5',2,y+48,42,y+56,5,11)+`<g id="lf4w" style="transition:transform .15s ease">${finger('lf4',4,y+30,82,y+30,4,12)}</g>`+finger('lf3',4,y+12,82,y,3,13);
   l+=`<g id="lf2w" style="transition:transform .15s ease">${finger('lf2',2,y-6,56,y,2,13)}</g>`;
   $('lf').innerHTML=`<g id="lhand" style="transition:transform .22s ease">${l}</g>`;
 }
@@ -446,15 +515,36 @@ function stopSeq(){
 }
 function patAt(bar,s){const off=L.pat.length>L.steps?(bar%2)*L.steps:0;return{c:L.pat[off+s],i:off+s}}
 function gap(i){const p=L.pat;let g=1;while(g<p.length&&p[(i+g)%p.length]==='-')g++;return g}
+/* what each pattern letter plays, and with which finger */
+function resolveL(c,ch){
+  const ri=ROWS.indexOf(ch.row);let k=c;
+  if(k==='c'&&ch.minor)k='b';
+  if(k==='u'&&ri<1)k='b';
+  if(k==='B')return{row:ch.row,col:'b',f:3};
+  if(k==='b')return{row:ch.alt,col:'b',f:4};
+  if(k==='c')return{row:ch.row,col:'c',f:4,up:4};
+  if(k==='u')return{row:ROWS[ri-1],col:'b',f:3,move:true};
+  if(k==='X')return{row:ch.row,col:'b',f:3,chord:true};
+  if(k==='A'||k==='a')return{chord:true,soft:k==='a'};
+  return null;
+}
+function hitL(c,ch,t,sd,i){
+  const r=resolveL(c,ch);if(!r)return;
+  if(r.row)reed([bassMidi(r.row)+(r.up||0)],t,sd*.9*Math.min(2,gap(i)),'bass');
+  if(r.chord)reed(chordMidis(ch.row,ch.minor),t,Math.max(.09,sd*(r.soft?.45:.6)),'chord',r.soft?.5:1);
+  at(t,()=>{
+    if(r.move)lhMove(r.row);else if(lhRow!==ch.row)lhMove(ch.row);
+    setMinor(ch.minor);
+    const f4=$('lf4w');if(f4)f4.style.transform=r.col==='c'?'translate(26px,-30px)':'';
+    if(r.row){flash(['sb-'+r.row+'-'+r.col],sd*900);pressF('l',r.f,sd*800)}
+    if(r.chord){flash(['sb-'+ch.row+'-'+(ch.minor?'m':'M')],sd*600);pressF('l',2,sd*600)}
+  });
+}
 function playStep(o,t,bar,s,sd){
   const ch=L._prog[bar],{c,i}=patAt(bar,s);
   if(o.clk&&s%L.beat===0)click(t,s===0);
   if(o.left){
-    if(c==='B'||c==='b'){const row=c==='B'?ch.row:ch.alt,f=c==='B'?3:4;
-      reed([bassMidi(row)],t,sd*.9*Math.min(2,gap(i)),'bass');
-      at(t,()=>{if(c==='B')lhMove(ch.row);flash(['sb-'+row+'-b'],sd*900);pressF('l',f,sd*800)})}
-    else if(c==='A'){reed(chordMidis(ch.row,ch.minor),t,Math.max(.09,sd*.6),'chord');
-      at(t,()=>{if(lhRow!==ch.row)lhMove(ch.row);setMinor(ch.minor);flash(['sb-'+ch.row+'-'+(ch.minor?'m':'M')],sd*600);pressF('l',2,sd*600)})}
+    if(c&&c!=='-')hitL(c,ch,t,sd,i);
   }else if(s===0)at(t,()=>{lhMove(ch.row);setMinor(ch.minor)});
   if(o.mel&&L._mel)L._mel[bar].forEach(n=>{if(n.st===s){reed([n.m],t,n.len*sd*.92,'mel');
     at(t,()=>{flash(['sk-'+n.m],n.len*sd*900);const f=L._fr[n.m];if(f)pressF('r',f,n.len*sd*850)})}});
@@ -487,9 +577,13 @@ let prog={};try{prog=JSON.parse(localStorage.getItem('acc-prog')||'{}')}catch(e)
 const saveProg=()=>{try{localStorage.setItem('acc-prog',JSON.stringify(prog))}catch(e){}};
 const starsOf=id=>'★'.repeat(prog[id]||0)+'☆'.repeat(3-(prog[id]||0));
 
-function slotsHTML(){const p=L.pat,n=p.length,many=n>8;
-  return `<div class="pat ${many?'many':''}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${[...p].map((c,i)=>`<div class="slot ${c==='A'?'':c==='-'?'rest':'ba'}" id="sl${i}"><b>${c==='-'?'·':c==='A'?(many||n>4?'A':'acorde'):(many||n>4?'B':'BAJO')}</b><span>${L.count[i%L.steps]}</span></div>`).join('')}</div>
-  <p class="hint">${n>4?'<b>B</b> = bajo · <b>A</b> = acorde · ':''}${n>L.steps?'El patrón dura 2 compases: mirá los dos.':''}</p>`}
+const LAB={B:'B',b:'5ª',c:'3ª',u:'4ª',A:'A',a:'a',X:'B+A','-':'·'};
+const WORD={B:'bajo',b:'bajo alterno (5ª, fila de abajo)',c:'contrabajo (3ª)',u:'bajo de arriba (4ª)',A:'acorde',a:'acorde suave',X:'bajo y acorde juntos'};
+function slotsHTML(){const p=L.pat,n=p.length,many=n>8,simple=n<=4&&!/[cuaX]/.test(p);
+  const lab=c=>simple?(c==='A'?'acorde':c==='-'?'·':'BAJO'):LAB[c];
+  const used=[...new Set(p.replace(/-/g,''))];
+  return `<div class="pat ${many?'many':''}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${[...p].map((c,i)=>`<div class="slot ${'Aa'.includes(c)?'':c==='-'?'rest':'ba'}" id="sl${i}"><b>${lab(c)}</b><span>${L.count[i%L.steps]}</span></div>`).join('')}</div>
+  <p class="hint">${simple?'':used.map(c=>`<b>${LAB[c]}</b> = ${WORD[c]}`).join(' · ')+'. '}${n>L.steps?'El patrón dura 2 compases: mirá los dos.':''}</p>`}
 function barsHTML(){return `<div class="bars">${L._prog.map((c,i)=>`<div class="bar" id="br${i}">${c.short}</div>`).join('')}</div>`}
 function playerHTML(toggles){
   return slotsHTML()+barsHTML()+`<div class="trow"><button class="play" id="play" aria-label="Tocar">${PLAYI}</button><div class="tval" id="tval"></div><div class="push"><button class="pm" id="minus" aria-label="Más lento">−</button><button class="pm" id="plus" aria-label="Más rápido">+</button></div></div>
@@ -597,8 +691,8 @@ function initGame(){
     const now=ctx.currentTime;let bar=0,s=0;
     if(game&&game.running){const k=Math.max(0,Math.min(L._prog.length*L.steps-1,Math.round((now-game.t0)/game.sd)));bar=Math.floor(k/L.steps);s=k%L.steps}
     const ch=L._prog[bar],{c}=patAt(bar,s);
-    if(type==='b'){const alt=c==='b',row=alt?ch.alt:ch.row;reed([bassMidi(row)],now,.3,'bass');flash(['sb-'+row+'-b'],200);if(!alt)lhMove(ch.row);pressF('l',alt?4:3,200)}
-    else{reed(chordMidis(ch.row,ch.minor),now,.2,'chord');flash(['sb-'+ch.row+'-'+(ch.minor?'m':'M')],160);lhMove(ch.row);setMinor(ch.minor);pressF('l',2,160)}
+    if(type==='b')hitL('BbcuX'.includes(c)?c:'B',ch,now,.22,0);
+    else hitL(c==='a'?'a':'A',ch,now,.22,0);
     if(!game||!game.running)return;
     let best=null,bd=9;game.exp.forEach(x=>{if(!x.hit&&x.type===type){const d=Math.abs(x.t-now);if(d<bd){bd=d;best=x}}});
     const tp=Math.min(.07,game.sd*.45),tg=Math.min(.16,game.sd*.8);
@@ -614,7 +708,7 @@ function initGame(){
     const st=pts>=.8?3:pts>=.55?2:pts>=.3?1:0;
     $('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
     show(st===3?'¡Impecable! Lección aprobada.':st===2?'¡Muy bien! Lección aprobada.':st===1?'Vas bien. Bajá la velocidad y repetí.':'Probá de nuevo contando en voz alta.');
-    if(st>(prog[L.id]||0)){prog[L.id]=st;saveProg();renderMap()}
+    const key=L.bank?L.id+'#'+L._sel:L.id;if(st>(prog[key]||0)){prog[key]=st;saveProg();renderMap();if(L.bank&&$('chips'))drawChips()}
     $('nowAir').textContent='quieto';
   };
   const start=b=>{
@@ -622,7 +716,7 @@ function initGame(){
     const sd=60/b/L.beat;game={running:true,p:0,g:0,m:0,x:0,sd,t0:0,exp:[]};
     startSeq({bpm:b,mel:!!L._mel,clk:true,left:false,countIn:true,loop:false,onEnd:finish});
     game.t0=seq.start+L.steps*sd;
-    for(let k=0;k<L._prog.length*L.steps;k++){const{c}=patAt(Math.floor(k/L.steps),k%L.steps);if(c!=='-')game.exp.push({t:game.t0+k*sd,type:c==='A'?'a':'b',hit:0})}
+    for(let k=0;k<L._prog.length*L.steps;k++){const{c}=patAt(Math.floor(k/L.steps),k%L.steps);if(c!=='-')game.exp.push({t:game.t0+k*sd,type:'Aa'.includes(c)?'a':'b',hit:0})}
     score();
   };
   $('go').onclick=()=>start(L.bpm);$('go2').onclick=()=>start(Math.round((L.bpm+L.target)/2));
@@ -671,6 +765,22 @@ function primerosSteps(){
    init(){bpm=L.bpm;initPlayer({mel:true});setCam('top')}},
   {k:'Paso 6 de 6',t:'Tocalo vos',h:()=>gameText()+gameHTML(),init(){initGame();setCam('top')}}];
 }
+const LVL=i=>i<7?'Inicial':i<14?'Intermedio':'Avanzado';
+function drawChips(){
+  $('chips').innerHTML=['Inicial','Intermedio','Avanzado'].map((lv,g)=>`<div class="lvl">${lv}</div><div class="chips">${L.list.map((x,i)=>LVL(i)===lv?`<button class="chip ${i===L._sel?'on':''} ${(prog[L.id+'#'+i]||0)>=2?'ok':''}" data-p="${i}" aria-label="Patrón ${i+1}: ${x[0]}">${i+1}</button>`:'').join('')}</div>`).join('');
+}
+function pinfo(){
+  const[name,p]=L.list[L._sel];
+  const ev=[...p].map((c,j)=>c==='-'?'':`${p.length>L.steps?(j<L.steps?'1º ':'2º '):''}${L.count[j%L.steps]}: ${WORD[c]}`).filter(Boolean);
+  return `<p style="margin:0 0 4px"><b>Patrón ${L._sel+1}: ${name}</b> · ${LVL(L._sel)}</p><p class="hint">${ev.join(' · ')}</p>`;
+}
+function bankSteps(){
+  return [
+  {k:'Paso 1 de 2',t:'Elegí un patrón',h:()=>`<p>20 maneras de acompañar ${L.n} con la mano izquierda, de la más simple a la más difícil. Elegí un número, escuchalo, bajale la velocidad y tocalo junto con el acordeón.</p><p class="hint">Los aprobados quedan marcados en dorado. En los acordes menores, el contrabajo se reemplaza por la quinta.</p>
+    <div id="chips"></div>${pinfo()}${playerHTML(true)}`,
+   init(){bpm=L.bpm;drawChips();$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;L._sel=+b.dataset.p;L.pat=L.list[L._sel][1];render()};initPlayer({mel:false});setCam('left')}},
+  {k:'Paso 2 de 2',t:'Tocalo vos',h:()=>pinfo()+gameText()+slotsHTML()+gameHTML(),init(){initGame();setCam('top')}}];
+}
 function genericSteps(){
   const has=!!L._mel,tot=has?5:3;let n=0;const k=()=>`Paso ${++n} de ${tot}`;
   const S=[{k:k(),t:'Escuchá cómo suena',h:()=>`${VID}${L.d}<p class="hint">Así suena a velocidad de baile (${L.target}). Mirá el acordeón mientras escuchás.</p>${playerHTML(true)}`,
@@ -704,19 +814,19 @@ function render(){
 }
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){step=+b.dataset.i;render()}});
 function openLesson(id){
-  L=LESSONS.find(x=>x.id===id);bpm=L.bpm;mel=true;
+  L=LESSONS.find(x=>x.id===id);bpm=L.bpm;mel=true;if(L.bank){L._sel=0;L.pat=L.list[0][1]}
   document.body.className='inles';
   const md=MODS[L.mod],idx=md.ls.indexOf(L.id)+1;
   $('h1').textContent=L.t;$('sub').textContent=`Módulo ${L.mod+1} · ${md.n} · Lección ${idx} · compás ${L.meter}`;
   $('nowCh').textContent=L._prog[0].short;
-  STEPS=L.custom?primerosSteps():genericSteps();step=0;
+  STEPS=L.custom?primerosSteps():L.bank?bankSteps():genericSteps();step=0;
   lhRow=L._prog[0].row;drawStage();setMinor(L._prog[0].minor);render();scrollTo({top:0});
 }
 function showHome(){
   stopSeq();document.onkeydown=null;L=LESSONS[0];document.body.className='home';
   $('h1').textContent='Acordeón desde cero';$('sub').textContent='El método simple para tocar los ritmos de la Argentina';
   lhRow='Do';drawStage();setCam('top');stageDemo();
-  const nx=ORDER.find(id=>!prog[id])||ORDER[0],nl=LESSONS.find(x=>x.id===nx);
+  const nx=ORDER.find(id=>!id.startsWith('patrones')&&!prog[id])||ORDER[0],nl=LESSONS.find(x=>x.id===nx);
   $('card').innerHTML=`<div class="kicker">Universo Musical</div><h2>Aprendé acordeón tocando, desde el primer día</h2>
   <p>Un método pensado por instrumentistas profesionales para que cualquier persona que se lo proponga, lo logre. Arriba elegís tu acordeón, de teclado o de botones, y todo el curso se adapta.</p>
   <div class="facts">
@@ -728,7 +838,7 @@ function showHome(){
 }
 function renderMap(){
   $('mods').innerHTML=MODS.map((m,i)=>`<div class="mod"><span class="n">Módulo ${i+1}</span><b>${m.n}</b><span class="reg">${m.reg}</span>
-    ${m.ls.map((id,j)=>{const l=LESSONS.find(x=>x.id===id);return `<a class="les" href="#${id}"><span>Lección ${j+1} · ${l.t}<small>${l.meter} · ${[...new Set(l._prog.map(c=>c.short))].join(', ')}</small></span><span class="st">${starsOf(id)}</span></a>`}).join('')}</div>`).join('');
+    ${m.ls.map((id,j)=>{const l=LESSONS.find(x=>x.id===id);return `<a class="les" href="#${id}"><span>Lección ${j+1} · ${l.t}<small>${l.meter} · ${[...new Set(l._prog.map(c=>c.short))].join(', ')}</small></span><span class="st">${l.bank?l.list.filter((x,i)=>(prog[id+'#'+i]||0)>=2).length+'/20':starsOf(id)}</span></a>`}).join('')}</div>`).join('');
 }
 function route(){const id=location.hash.slice(1);if(LESSONS.some(x=>x.id===id))openLesson(id);else showHome()}
 addEventListener('hashchange',route);
