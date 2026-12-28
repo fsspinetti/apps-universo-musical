@@ -207,6 +207,7 @@ async function activarPush(){
   if(Notification.permission!=='granted'){const r=await Notification.requestPermission(); if(r!=='granted') return 'negado';}
   const pub=(await (await fetch(SB_URL+'/functions/v1/avisos-panel')).text()).trim();
   let sub=await reg.pushManager.getSubscription();
+  if(sub){try{const k=new Uint8Array(sub.options.applicationServerKey||[]),q=b64u(pub);if(k.length!==q.length||k.some((x,i)=>x!==q[i])){await sub.unsubscribe();sub=null;}}catch(e){await sub.unsubscribe();sub=null;}}
   if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)});
   const {error}=await sb.rpc('guardar_suscripcion',{p_sub:sub.toJSON()}); if(error) return 'error';
   await sb.rpc('probar_aviso'); return 'ok';
