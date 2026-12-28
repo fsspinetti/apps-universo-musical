@@ -21,6 +21,13 @@ header{background:var(--green);color:var(--ivory);padding:16px 16px 14px;positio
 h1{margin:4px 0 0;font-size:20px;line-height:1.2}
 .sub{font-size:12px;color:#B9C7C2;margin-top:4px}
 main{max-width:1100px;margin:0 auto;padding:14px}
+.hoyk{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0E3B36,#092321);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 4px 18px rgba(9,35,33,.25);transition:transform .3s}
+.hoyk .ico{font-size:34px;line-height:1}
+.hoyk .num{font-size:38px;font-weight:800;line-height:1;color:#F5C451}
+.hoyk .tx{display:flex;flex-direction:column;gap:3px}
+.hoyk .t1{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#CFE7E2}
+.hoyk .t2{font-size:15px;font-weight:600}
+.hoyk.sube{transform:scale(1.04);box-shadow:0 0 0 3px #3DDC84,0 0 26px #3DDC84}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
 .kpi b{display:block;font-size:18px}
@@ -90,6 +97,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 </form>
 
 <main id="app" class="hidden">
+  <div class="hoyk" id="hoyk"><div class="ico">💰</div><div class="num" id="kHv">—</div><div class="tx"><span class="t1">Ventas de hoy</span><span class="t2" id="kHm">—</span></div></div>
   <div class="kpis">
     <div class="kpi"><b id="kG">—</b><span>Gastado</span></div>
     <div class="kpi"><b id="kV">—</b><span>Vendido</span></div>
@@ -155,6 +163,10 @@ function render(){
   const k=f=>({num:r=>-r.num,roas:r=>-(P(r,'gastado')>0?P(r,'vendido')/P(r,'gastado'):0),ventas:r=>-P(r,'ventas'),gasto:r=>-P(r,'gastado')})[f];
   vis.sort((a,b)=>k(orden)(a)-k(orden)(b)||b.num-a.num);
   const G=rows.reduce((s,r)=>s+P(r,'gastado'),0), V=rows.reduce((s,r)=>s+P(r,'vendido'),0);
+  {const hv=rows.reduce((a,r)=>a+(Number(r.ventas_hoy)||0),0), hm=rows.reduce((a,r)=>a+(Number(r.vendido_hoy)||0),0), hg=rows.reduce((a,r)=>a+(Number(r.gastado_hoy)||0),0);
+   const ant=Number($('#kHv').dataset.v||-1); $('#kHv').textContent=hv; $('#kHv').dataset.v=hv;
+   $('#kHm').textContent=`${usd(hm)} vendido · ${usd(hg)} gastado`;
+   if(ant>=0&&hv>ant){const k=$('#hoyk');k.classList.add('sube');setTimeout(()=>k.classList.remove('sube'),2500);}}
   $('#kG').textContent=usd(G);$('#kV').textContent=usd(V);$('#kN').textContent=usd(V-G);$('#kR').textContent=G?dec(V/G):'—';
   $('#grid').innerHTML=vis.length?vis.map(r=>{
     const [t,tl]=etiqueta(r), g=P(r,'gastado'), v=P(r,'vendido'), n=P(r,'ventas'), roas=g?v/g:0, rmax=r.gastado?r.vendido/r.gastado:0, vend=vendioReciente(r);
