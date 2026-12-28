@@ -175,10 +175,10 @@ function vendioReciente(r){
   return visto[r.num]!==undefined&&r.ventas>visto[r.num];
 }
 const sonido=new Audio('media/venta.mp3'); sonido.preload='auto';
-function cling(){try{sonido.currentTime=0;const r=sonido.play();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+function cling(){window.__ultCling=Date.now();try{sonido.currentTime=0;const r=sonido.play();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 function avisar(nuevas){
   if(!nuevas.length) return;
-  if(avisos) cling();
+  if(avisos&&Date.now()-(window.__ultCling||0)>20000) cling();
   const txt=nuevas.map(r=>`#${r.num} ${r.nombre}`).join(' · ');
   if(avisos&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('💰 Venta nueva',{body:txt,icon:nuevas[0].preview_jpg||undefined});}catch(e){}}
 }
@@ -229,7 +229,7 @@ $('#avisos').onclick=async()=>{avisos=true;cling();localStorage.setItem('pa_avis
   let r='error'; try{ r=await activarPush(); }catch(e){}
   $('#avisos').textContent = r==='ok' ? '🔔 Avisos activados en este celular' : r==='negado' ? '🔕 Bloqueaste los avisos: activalos en los ajustes del navegador' : r==='sin-push' ? '🔔 Sonido activado (para avisos con la pantalla bloqueada, mirá abajo)' : '🔔 Sonido activado (los avisos no se pudieron activar)';
 };
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tipo==='venta')cargar();});
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tipo==='venta'){if(avisos)cling();cargar();}});
 if(esIOS&&!standalone) $('#iosAyuda').classList.remove('hidden');
 if(localStorage.getItem('pa_avisos')==='1'){avisos=true;$('#avisos').textContent='🔔 Avisos activados (tocá para probar el sonido)';}
 
