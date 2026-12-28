@@ -166,11 +166,8 @@ function vendioReciente(r){
   if(r.ultima_venta&&Date.now()-new Date(r.ultima_venta)<3*36e5) return true;
   return visto[r.num]!==undefined&&r.ventas>visto[r.num];
 }
-let actx=null;
-function cling(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
-  [[1318.5,0],[1760,.09],[2637,.18]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+1);});
-  const b=actx.createBufferSource(),buf=actx.createBuffer(1,actx.sampleRate*.12,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,3);b.buffer=buf;const g2=actx.createGain();g2.gain.value=.25;b.connect(g2).connect(actx.destination);b.start(t);
-}catch(e){}}
+const sonido=new Audio('media/venta.mp3'); sonido.preload='auto';
+function cling(){try{sonido.currentTime=0;const r=sonido.play();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 function avisar(nuevas){
   if(!nuevas.length) return;
   if(avisos) cling();
