@@ -42,6 +42,14 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .roas b{color:var(--gold)}
 .hoy{font-size:11px;color:var(--muted);margin-top:6px}
 .arch{margin-top:8px;font-size:12px;background:none;border:1px solid var(--line);border-radius:8px;padding:5px 8px;cursor:pointer;color:var(--muted);font-family:inherit}
+.card.vendio{border-color:#2FB36D;box-shadow:0 0 0 2px #2FB36D,0 0 18px rgba(47,179,109,.55);animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 2px #2FB36D,0 0 6px rgba(47,179,109,.35)}to{box-shadow:0 0 0 2px #2FB36D,0 0 22px rgba(47,179,109,.75)}}
+.vbadge{display:inline-block;background:#2FB36D;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;margin-left:6px}
+.per{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.per button{border:0;background:none;padding:7px 11px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.per button.on{background:var(--green);color:var(--ivory)}
+.aviso{border:1px solid var(--gold);color:var(--accent-text,#8A6118);background:#FFF8E6;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.rmax{font-size:11px;color:var(--muted);margin-top:4px}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
 .gate{max-width:380px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
 .gate h2{margin:0 0 6px;font-size:18px}.gate p{color:var(--muted);font-size:14px;margin:0 0 14px}
@@ -92,16 +100,20 @@ main{max-width:1100px;margin:0 auto;padding:14px}
       <option value="gasto">Más gasto</option>
     </select>
   </div>
+  <div class="bar">
+    <div class="per" id="per"><button data-p="hoy">Hoy</button><button data-p="7">7 días</button><button data-p="14">14 días</button><button data-p="max" class="on">Máximo</button></div>
+    <button class="aviso" id="avisos">🔔 Activar avisos y sonido de venta</button>
+  </div>
   <div class="bar" id="chips">
     <button class="chip on" data-f="">Todos</button>
     <button class="chip" data-f="gan">Ganadores</button>
     <button class="chip" data-f="pro">Nuevos que venden</button>
     <button class="chip" data-f="fun">Funcionan</button>
-    <button class="chip" data-f="flo">Flojos</button>
+    <button class="chip" data-f="flo">Regulares</button>
     <button class="chip" data-f="apa">Para apagar</button>
   </div>
   <div class="grid" id="grid"></div>
-  <p class="legend">Ventas reales = compras en Impultienda con el anuncio identificado. Vendido incluye extras y PRE Show. Gastado suma todas las cuentas de Meta donde corrió el anuncio (cuenta vieja, Mauri USD, Mauri 3, 4 y 5). Etiquetas: Ganador = 5 ventas o más y ROAS 4 o más · Nuevo que vende = lanzado hace 3 días o menos y ya vendió · Funciona = ROAS 3 o más · Para apagar = 20 USD o más sin ventas · Flojo = el resto.</p>
+  <p class="legend">Ventas reales = compras en Impultienda con el anuncio identificado. Vendido incluye extras y PRE Show. Gastado suma todas las cuentas de Meta donde corrió el anuncio (cuenta vieja, Mauri USD, Mauri 3, 4 y 5). Etiquetas: Ganador = 5 ventas o más y ROAS 4 o más · Nuevo que vende = lanzado hace 3 días o menos y ya vendió · Funciona = ROAS 3 o más · Para apagar = 20 USD o más sin ventas · Regular = el resto. Las etiquetas siempre se calculan con el Máximo (todo el tiempo que estuvo prendido), no con el día. Un anuncio con borde verde vendió en las últimas 3 horas o desde tu última visita.</p>
 </main>
 
 <script src="/comun/supabase.js"></script>
@@ -116,7 +128,8 @@ const usd=n=>'US$ '+Number(n||0).toLocaleString('es-AR',{minimumFractionDigits:2
 const dec=n=>Number(n).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fecha=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return `${+dd} ${MES[+m-1]} ${y}`;};
-let rows=[], tab='act', filtro='', orden='num', userEmail='';
+let rows=[], tab='act', filtro='', orden='num', userEmail='', per='max', avisos=false, primera=true;
+const P=(r,f)=>{const suf={hoy:'_hoy','7':'_7','14':'_14',max:''}[per];return Number(r[f+suf]||0);};
 
 function show(id){['gEmail','gCode','app'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));}
 function etiqueta(r){
@@ -126,32 +139,51 @@ function etiqueta(r){
   if(dias<=3&&r.ventas>=1) return ['pro','Nuevo que vende'];
   if(roas>=3) return ['fun','Funciona'];
   if(r.ventas===0&&r.gastado>=20) return ['apa','Para apagar'];
-  return ['flo','Flojo'];
+  return ['flo','Regular'];
 }
 function render(){
   const lista=rows.filter(r=>(tab==='arc')===!!r.archivado);
   const vis=lista.filter(r=>!filtro||etiqueta(r)[0]===filtro);
-  const k=f=>({num:r=>-r.num,roas:r=>-(r.gastado>0?r.vendido/r.gastado:0),ventas:r=>-r.ventas,gasto:r=>-r.gastado})[f];
+  const k=f=>({num:r=>-r.num,roas:r=>-(P(r,'gastado')>0?P(r,'vendido')/P(r,'gastado'):0),ventas:r=>-P(r,'ventas'),gasto:r=>-P(r,'gastado')})[f];
   vis.sort((a,b)=>k(orden)(a)-k(orden)(b)||b.num-a.num);
-  const G=rows.reduce((s,r)=>s+Number(r.gastado),0), V=rows.reduce((s,r)=>s+Number(r.vendido),0);
+  const G=rows.reduce((s,r)=>s+P(r,'gastado'),0), V=rows.reduce((s,r)=>s+P(r,'vendido'),0);
   $('#kG').textContent=usd(G);$('#kV').textContent=usd(V);$('#kN').textContent=usd(V-G);$('#kR').textContent=G?dec(V/G):'—';
   $('#grid').innerHTML=vis.length?vis.map(r=>{
-    const [t,tl]=etiqueta(r), g=Number(r.gastado), v=Number(r.vendido), roas=g?v/g:0;
+    const [t,tl]=etiqueta(r), g=P(r,'gastado'), v=P(r,'vendido'), n=P(r,'ventas'), roas=g?v/g:0, rmax=r.gastado?r.vendido/r.gastado:0, vend=vendioReciente(r);
     const media=r.preview_mp4?`<video src="${esc(r.preview_mp4)}" poster="${esc(r.preview_jpg||'')}" muted loop playsinline autoplay preload="metadata"></video>`:`<div class="nov">Falta el video</div>`;
     const hoy=(r.ventas_hoy||Number(r.gastado_hoy))?`<div class="hoy">Hoy: ${usd(r.gastado_hoy)} gastado · ${r.ventas_hoy} venta${r.ventas_hoy==1?'':'s'}</div>`:'';
-    return `<article class="card"><div class="vid">${media}<span class="num">#${r.num}</span></div>
+    return `<article class="card${vend?' vendio':''}"><div class="vid">${media}<span class="num">#${r.num}</span></div>
     <div class="body"><div class="nm">${esc(r.nombre)}</div><div class="fe">Lanzado el ${fecha(r.lanzado)}</div>
-    <span class="tag t-${t}">${tl}</span>
+    <span class="tag t-${t}">${tl}</span>${vend?'<span class="vbadge">¡Vendió!</span>':''}
     <div class="m"><div><span>Gastado</span><b>${usd(g)}</b></div><div><span>Vendido</span><b>${usd(v)}</b></div>
-    <div><span>Ventas reales</span><b>${r.ventas}</b></div><div class="roas"><span>ROAS</span><b>${roas?dec(roas):'—'}</b></div>
-    <div><span>Costo por venta</span><b>${r.ventas?usd(g/r.ventas):'—'}</b></div><div><span>Ganancia</span><b>${usd(v-g)}</b></div></div>
-    ${hoy}<button class="arch" data-num="${r.num}" data-a="${r.archivado?0:1}">${r.archivado?'Volver a activos':'Archivar'}</button></div></article>`;
+    <div><span>Ventas reales</span><b>${n}</b></div><div class="roas"><span>ROAS</span><b>${roas?dec(roas):'—'}</b></div>
+    <div><span>Costo por venta</span><b>${n?usd(g/n):'—'}</b></div><div><span>Ganancia</span><b>${usd(v-g)}</b></div></div>
+    ${per!=='max'?`<div class="rmax">ROAS de todo el tiempo: ${rmax?dec(rmax):'—'} · ${r.ventas} ventas</div>`:''}${per==='max'?hoy:''}<button class="arch" data-num="${r.num}" data-a="${r.archivado?0:1}">${r.archivado?'Volver a activos':'Archivar'}</button></div></article>`;
   }).join(''):`<div class="empty">${tab==='arc'?'No hay anuncios archivados.':'No hay anuncios con este filtro.'}</div>`;
 }
+const visto=JSON.parse(localStorage.getItem('pa_visto')||'{}');
+function vendioReciente(r){
+  if(r.ultima_venta&&Date.now()-new Date(r.ultima_venta)<3*36e5) return true;
+  return visto[r.num]!==undefined&&r.ventas>visto[r.num];
+}
+let actx=null;
+function cling(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+  [[1318.5,0],[1760,.09],[2637,.18]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+1);});
+  const b=actx.createBufferSource(),buf=actx.createBuffer(1,actx.sampleRate*.12,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,3);b.buffer=buf;const g2=actx.createGain();g2.gain.value=.25;b.connect(g2).connect(actx.destination);b.start(t);
+}catch(e){}}
+function avisar(nuevas){
+  if(!nuevas.length) return;
+  if(avisos) cling();
+  const txt=nuevas.map(r=>`#${r.num} ${r.nombre}`).join(' · ');
+  if(avisos&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('💰 Venta nueva',{body:txt,icon:nuevas[0].preview_jpg||undefined});}catch(e){}}
+}
 async function cargar(){
+  const antes=Object.fromEntries(rows.map(r=>[r.num,r.ventas]));
   const {data,error}=await sb.from('anuncios').select('*').eq('producto',PRODUCTO);
   if(error){$('#upd').textContent='No se pudieron cargar los datos. Probá recargar.';return;}
   rows=data.map(r=>({...r,gastado:Number(r.gastado),vendido:Number(r.vendido)}));
+  if(!primera) avisar(rows.filter(r=>antes[r.num]!==undefined&&r.ventas>antes[r.num]));
+  if(primera){primera=false;setTimeout(()=>{rows.forEach(r=>visto[r.num]=r.ventas);try{localStorage.setItem('pa_visto',JSON.stringify(visto));}catch(e){}},5*60e3);}
   const {data:e}=await sb.from('anuncios_estado').select('actualizado').eq('producto',PRODUCTO).maybeSingle();
   if(e&&e.actualizado){const d=new Date(e.actualizado);$('#upd').textContent='Actualizado: '+d.toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · se actualiza solo';}
   render();
@@ -163,6 +195,10 @@ document.addEventListener('click',async ev=>{
   if(a){a.disabled=true;const {error}=await sb.rpc('archivar_anuncio',{p_producto:PRODUCTO,p_num:+a.dataset.num,p_archivado:a.dataset.a==='1'});if(error){alert('No se pudo guardar. Probá de nuevo.');a.disabled=false;return;}await cargar();}
 });
 $('#orden').onchange=e=>{orden=e.target.value;render();};
+$('#per').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.p;document.querySelectorAll('#per button').forEach(x=>x.classList.toggle('on',x===b));render();};
+$('#avisos').onclick=async()=>{avisos=true;cling();try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();}catch(e){}
+  localStorage.setItem('pa_avisos','1');$('#avisos').textContent='🔔 Avisos activados';};
+if(localStorage.getItem('pa_avisos')==='1'){avisos=true;$('#avisos').textContent='🔔 Avisos activados (tocá para probar el sonido)';}
 
 $('#gEmail').onsubmit=async ev=>{ev.preventDefault();
   const email=$('#email').value.trim().toLowerCase().replace(/[.\s]+$/,''); const m=$('#m1'); m.classList.remove('err');
@@ -185,7 +221,7 @@ $('#code').addEventListener('input',e=>{if(e.target.value.replace(/\D/g,'').leng
 async function entrar(){
   const {data:ok}=await sb.rpc('es_panel');
   if(!ok){show('gEmail');$('#m1').textContent='Este correo no tiene acceso al panel.';$('#m1').classList.add('err');return;}
-  show('app');await cargar();setInterval(cargar,60000);
+  show('app');await cargar();setInterval(cargar,30000);
 }
 sb.auth.getSession().then(({data})=>{if(data.session)entrar();else show('gEmail');});
 })();
