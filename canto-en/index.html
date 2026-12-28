@@ -300,7 +300,7 @@ html.fs-on,html.fs-on body{overflow:hidden}
     </form>
 
     <form id="gCode" hidden>
-      <p>We sent a 6-digit code to <b id="emailShow"></b>. It comes from <b>"Tu código de acceso" (your access code)</b>; if you don't see it, check Spam or Promotions.</p>
+      <p>We sent a 6-digit code to <b id="emailShow"></b>. The subject is <b>"Your access code"</b>; if you don't see it, check Spam or Promotions.</p>
       <label class="sr" for="code">Code</label>
       <input id="code" class="inp code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
       <button class="btn primary block" id="btnCode" type="submit">Log in</button>
@@ -499,7 +499,7 @@ async function sendCode(ev){
     const { data: ok, error } = await sb.rpc('es_comprador', { correo: email, app: APP });
     if(error) throw error;
     if(!ok){ $('#emailNo').textContent = email; showGate('gNo'); mostrarOtrasNo(email, false); return; }
-    const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname, data: { lang: 'es' } } });
+    const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname, data: { lang: 'en' } } });
     if(r.error){
       const rate = /rate|seconds|security purposes/i.test(r.error.message||'');
       $('#gMsg').textContent = rate ? 'We just sent you a code. Wait a minute and try again.' : 'We couldn\'t send the code. Try again in a while.';
