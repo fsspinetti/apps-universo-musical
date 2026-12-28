@@ -175,6 +175,10 @@ function vendioReciente(r){
   return visto[r.num]!==undefined&&r.ventas>visto[r.num];
 }
 const sonido=new Audio('media/venta.mp3'); sonido.preload='auto';
+// iPhone: el sonido solo se habilita después de un toque en la pantalla. Lo destrabamos con el primer toque.
+let sonidoListo=false;
+function destrabar(){if(sonidoListo)return;sonido.muted=true;const r=sonido.play();const fin=()=>{sonido.pause();sonido.currentTime=0;sonido.muted=false;sonidoListo=true;};if(r&&r.then)r.then(fin).catch(()=>{sonido.muted=false;});else fin();}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,destrabar,{passive:true}));
 function cling(){window.__ultCling=Date.now();try{sonido.currentTime=0;const r=sonido.play();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 function avisar(nuevas){
   if(!nuevas.length) return;
