@@ -54,6 +54,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .per button{border:0;background:none;padding:7px 11px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink)}
 .per button.on{background:var(--green);color:var(--ivory)}
 .aviso{border:1px solid var(--gold);color:var(--accent-text,#8A6118);background:#FFF8E6;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.card.flash{outline:3px solid #2FB36D;outline-offset:3px}
 .rmax{font-size:11px;color:var(--muted);margin-top:4px}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
 .gate{max-width:380px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
@@ -107,6 +108,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
   </div>
   <div class="bar">
     <div class="per" id="per"><button data-p="hoy">Hoy</button><button data-p="7">7 días</button><button data-p="14">14 días</button><button data-p="max" class="on">Máximo</button></div>
+    <button class="aviso hidden" id="ultima" style="border-color:#2FB36D;background:#E2F3EA;color:#1E7A4F"></button>
     <button class="aviso" id="avisos">🔔 Activar avisos y sonido de venta</button>
   </div>
   <div class="legend hidden" id="iosAyuda" style="background:#FFF8E6;border:1px solid var(--gold);border-radius:12px;padding:10px;color:var(--ink)"><b>Para que te lleguen los avisos con el celular bloqueado (iPhone):</b> tocá el botón Compartir (el cuadrado con la flecha) → «Agregar a pantalla de inicio». Abrí el panel desde ese ícono nuevo y tocá otra vez «Activar avisos».</div>
@@ -158,7 +160,7 @@ function render(){
     const [t,tl]=etiqueta(r), g=P(r,'gastado'), v=P(r,'vendido'), n=P(r,'ventas'), roas=g?v/g:0, rmax=r.gastado?r.vendido/r.gastado:0, vend=vendioReciente(r);
     const media=r.preview_mp4?`<video src="${esc(r.preview_mp4)}" poster="${esc(r.preview_jpg||'')}" muted loop playsinline autoplay preload="metadata"></video>`:`<div class="nov">Falta el video</div>`;
     const hoy=(r.ventas_hoy||Number(r.gastado_hoy))?`<div class="hoy">Hoy: ${usd(r.gastado_hoy)} gastado · ${r.ventas_hoy} venta${r.ventas_hoy==1?'':'s'}</div>`:'';
-    return `<article class="card${vend?' vendio':''}"><div class="vid">${media}<span class="num">#${r.num}</span></div>
+    return `<article id="a${r.num}" class="card${vend?' vendio':''}"><div class="vid">${media}<span class="num">#${r.num}</span></div>
     <div class="body"><div class="nm">${esc(r.nombre)}</div><div class="fe">Lanzado el ${fecha(r.lanzado)}</div>
     <span class="tag t-${t}">${tl}</span>${vend?'<span class="vbadge">¡Vendió!</span>':''}
     <div class="m"><div><span>Gastado</span><b>${usd(g)}</b></div><div><span>Vendido</span><b>${usd(v)}</b></div>
@@ -180,6 +182,12 @@ function avisar(nuevas){
   const txt=nuevas.map(r=>`#${r.num} ${r.nombre}`).join(' · ');
   if(avisos&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('💰 Venta nueva',{body:txt,icon:nuevas[0].preview_jpg||undefined});}catch(e){}}
 }
+function haceCuanto(d){const m=Math.round((Date.now()-new Date(d))/6e4);if(m<1)return 'recién';if(m<60)return `hace ${m} min`;const h=Math.round(m/60);return h<24?`hace ${h} h`:`hace ${Math.round(h/24)} d`;}
+function pintarUltima(){
+  const u=rows.filter(r=>r.ultima_venta).sort((a,b)=>new Date(b.ultima_venta)-new Date(a.ultima_venta))[0];
+  const b=$('#ultima'); if(!u){b.classList.add('hidden');return;}
+  b.classList.remove('hidden'); b.dataset.num=u.num; b.textContent=`🟢 Última venta: #${u.num} ${u.nombre} · ${haceCuanto(u.ultima_venta)}`;
+}
 async function cargar(){
   const antes=Object.fromEntries(rows.map(r=>[r.num,r.ventas]));
   const {data,error}=await sb.from('anuncios').select('*').eq('producto',PRODUCTO);
@@ -189,7 +197,7 @@ async function cargar(){
   if(primera){primera=false;setTimeout(()=>{rows.forEach(r=>visto[r.num]=r.ventas);try{localStorage.setItem('pa_visto',JSON.stringify(visto));}catch(e){}},5*60e3);}
   const {data:e}=await sb.from('anuncios_estado').select('actualizado').eq('producto',PRODUCTO).maybeSingle();
   if(e&&e.actualizado){const d=new Date(e.actualizado);$('#upd').textContent='Actualizado: '+d.toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · se actualiza solo';}
-  render();
+  render(); pintarUltima();
 }
 document.addEventListener('click',async ev=>{
   const t=ev.target.closest('.tab'), c=ev.target.closest('.chip'), a=ev.target.closest('.arch');
@@ -197,6 +205,10 @@ document.addEventListener('click',async ev=>{
   if(c){document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));filtro=c.dataset.f;render();}
   if(a){a.disabled=true;const {error}=await sb.rpc('archivar_anuncio',{p_producto:PRODUCTO,p_num:+a.dataset.num,p_archivado:a.dataset.a==='1'});if(error){alert('No se pudo guardar. Probá de nuevo.');a.disabled=false;return;}await cargar();}
 });
+$('#ultima').onclick=()=>{const n=+$('#ultima').dataset.num, r=rows.find(x=>x.num===n); if(!r)return;
+  if(!!r.archivado!==(tab==='arc')){tab=r.archivado?'arc':'act';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));}
+  filtro='';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f===''));render();
+  const el=document.getElementById('a'+n); if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),3000);}};
 $('#orden').onchange=e=>{orden=e.target.value;render();};
 $('#per').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.p;document.querySelectorAll('#per button').forEach(x=>x.classList.toggle('on',x===b));render();};
 const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent), standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
