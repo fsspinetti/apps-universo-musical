@@ -163,9 +163,9 @@ function render(){
   const k=f=>({num:r=>-r.num,roas:r=>-(P(r,'gastado')>0?P(r,'vendido')/P(r,'gastado'):0),ventas:r=>-P(r,'ventas'),gasto:r=>-P(r,'gastado')})[f];
   vis.sort((a,b)=>k(orden)(a)-k(orden)(b)||b.num-a.num);
   const G=rows.reduce((s,r)=>s+P(r,'gastado'),0), V=rows.reduce((s,r)=>s+P(r,'vendido'),0);
-  {const hv=rows.reduce((a,r)=>a+(Number(r.ventas_hoy)||0),0), hm=rows.reduce((a,r)=>a+(Number(r.vendido_hoy)||0),0), hg=rows.reduce((a,r)=>a+(Number(r.gastado_hoy)||0),0);
+  {const hv=rows.reduce((a,r)=>a+(Number(r.ventas_hoy)||0),0)+((window.__sinA||{}).n||0), hm=rows.reduce((a,r)=>a+(Number(r.vendido_hoy)||0),0)+((window.__sinA||{}).m||0), hg=rows.reduce((a,r)=>a+(Number(r.gastado_hoy)||0),0);
    const ant=Number($('#kHv').dataset.v||-1); $('#kHv').textContent=hv; $('#kHv').dataset.v=hv;
-   $('#kHm').textContent=`${usd(hm)} vendido · ${usd(hg)} gastado`;
+   const sa=(window.__sinA||{}).n||0; $('#kHm').textContent=`${usd(hm)} vendido · ${usd(hg)} gastado`+(sa?` · ${sa} sin anuncio identificado`:'');
    if(ant>=0&&hv>ant){const k=$('#hoyk');k.classList.add('sube');setTimeout(()=>k.classList.remove('sube'),2500);}}
   $('#kG').textContent=usd(G);$('#kV').textContent=usd(V);$('#kN').textContent=usd(V-G);$('#kR').textContent=G?dec(V/G):'—';
   $('#grid').innerHTML=vis.length?vis.map(r=>{
@@ -211,7 +211,8 @@ async function cargar(){
   rows=data.map(r=>({...r,gastado:Number(r.gastado),vendido:Number(r.vendido)}));
   if(!primera) avisar(rows.filter(r=>antes[r.num]!==undefined&&r.ventas>antes[r.num]));
   if(primera){primera=false;setTimeout(()=>{rows.forEach(r=>visto[r.num]=r.ventas);try{localStorage.setItem('pa_visto',JSON.stringify(visto));}catch(e){}},5*60e3);}
-  const {data:e}=await sb.from('anuncios_estado').select('actualizado').eq('producto',PRODUCTO).maybeSingle();
+  const {data:e}=await sb.from('anuncios_estado').select('actualizado,sin_anuncio_hoy,sin_anuncio_vendido_hoy').eq('producto',PRODUCTO).maybeSingle();
+  window.__sinA=e?{n:Number(e.sin_anuncio_hoy)||0,m:Number(e.sin_anuncio_vendido_hoy)||0}:{n:0,m:0};
   if(e&&e.actualizado){const d=new Date(e.actualizado);$('#upd').textContent='Actualizado: '+d.toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · se actualiza solo';}
   render(); pintarUltima();
 }
