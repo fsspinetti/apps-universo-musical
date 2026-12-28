@@ -831,17 +831,17 @@ function showLesson(id){
   cur = { c: c.id, l: id };
   store('ultima_'+APP, id);
   $('#vHome').hidden = true; $('#vAula').hidden = false; $('#backBtn').hidden = false; $('#sideBtn').hidden = false;
-  $('#hKicker').textContent = 'Técnica Vocal'; $('#hTitle').textContent = c.titulo;
+  $('#hKicker').textContent = 'Vocal Technique'; $('#hTitle').textContent = c.titulo;
   document.title = l.titulo + ' · ' + c.titulo;
   setFrame(l);
   const pdf = l.tipo === 'pdf', audio = l.tipo === 'audio', material = c.id==='bonos' || !!c.extra;
-  $('#lCount').textContent = (material ? 'Material ' : 'Clase ') + (t.i+1) + ' de ' + t.total;
+  $('#lCount').textContent = (material ? 'Material ' : 'Lesson ') + (t.i+1) + ' of ' + t.total;
   $('#lMod').textContent = m.titulo;
   $('#lTitle').textContent = l.titulo;
   $('#lSub').textContent = pdf ? 'PDF material: read it here or download it to keep it forever.'
     : audio ? (l.nota || 'Listen here or download it to keep it forever.')
     : l.tipo === 'link' ? (l.nota || '')
-    : c.titulo + ' · ' + (D.con || ('con ' + (D.profe || 'el Profe Mauri')));
+    : c.titulo + ' · ' + (D.con || ('with ' + (D.profe || 'Profe Mauri')));
   const dl = $('#dlBtn'); dl.hidden = !(pdf || audio);
   $('#dlTxt').textContent = audio ? 'Download audio' : 'Descargar PDF';
   if(pdf || audio) dl.href = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(l.drive);
@@ -872,7 +872,7 @@ function renderDone(){
   $('#nextBtn').classList.toggle('primary', isDone && !$('#nextBtn').disabled);
   const s = courseStats(cur.c), all = D.cursos.reduce((a,c)=>a+ORDER[c.id].length,0);
   $('#mProg').textContent = done.size + ' of ' + all + ' lessons';
-  $('#spTxt').textContent = s.n + ' de ' + s.t + ' terminadas'; $('#spPct').textContent = s.pct + '%'; $('#spBar').style.width = s.pct + '%';
+  $('#spTxt').textContent = s.n + ' of ' + s.t + ' completed'; $('#spPct').textContent = s.pct + '%'; $('#spBar').style.width = s.pct + '%';
 }
 $('#prevBtn').onclick = () => { const l = ORDER[cur.c]; const k = IDX[cur.l].i; if(k>0) go('#/c/'+cur.c+'/'+l[k-1]); };
 $('#nextBtn').onclick = () => { const l = ORDER[cur.c]; const k = IDX[cur.l].i; if(l[k+1]) go('#/c/'+cur.c+'/'+l[k+1]); };
