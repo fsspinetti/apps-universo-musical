@@ -710,7 +710,7 @@ function showHome(){
   if(t){ $('#resumeK').textContent = kicker + ' · ' + t.c.titulo; $('#resumeT').textContent = t.l.titulo; $('#resume').onclick = () => go('#/c/'+t.c.id+'/'+t.l.id); }
   $('#courses').innerHTML = D.cursos.map(c => {
     const s = courseStats(c.id), bono = c.id==='bonos', extra = !!c.extra;
-    const label = s.n===0 ? 'Empezar' : (s.n===s.t ? 'Repasar' : 'Continuar');
+    const label = s.n===0 ? 'Start' : (s.n===s.t ? 'Review' : 'Continue');
     const qty = (bono || extra) ? s.t + (s.t===1 ? ' item' : ' items') : s.t + ' lessons · ' + c.modulos.length + ' modules';
     return `<article class="ccard">
       <div class="cover"><span class="ico">${bono ? ICON.gift : (extra ? ICON.book : ICON.mic)}</span><small>${bono ? 'Gift' : (extra ? 'Extra' : 'Course')}</small><h3>${esc(c.titulo)}</h3></div>
