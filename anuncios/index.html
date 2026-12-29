@@ -105,8 +105,9 @@ main{max-width:1100px;margin:0 auto;padding:14px}
     <div class="kpi"><b id="kR">—</b><span>ROAS</span></div>
   </div>
   <div class="bar">
-    <button class="tab on" data-tab="act">Activos</button>
-    <button class="tab" data-tab="arc">Archivados</button>
+    <button class="tab on" data-tab="act">🟢 Activos <span id="cAct"></span></button>
+    <button class="tab" data-tab="pau">⏸️ Pausados <span id="cPau"></span></button>
+    <button class="tab" data-tab="arc">🗂️ Archivados <span id="cArc"></span></button>
     <select class="sel" id="orden">
       <option value="num">Más nuevos arriba</option>
       <option value="roas">Mejor ROAS</option>
@@ -158,7 +159,9 @@ function etiqueta(r){
   return ['flo','Regular'];
 }
 function render(){
-  const lista=rows.filter(r=>(tab==='arc')===!!r.archivado);
+  const grupo=r=>r.archivado?'arc':(r.corriendo?'act':'pau');
+  $('#cAct').textContent=rows.filter(r=>grupo(r)==='act').length; $('#cPau').textContent=rows.filter(r=>grupo(r)==='pau').length; $('#cArc').textContent=rows.filter(r=>grupo(r)==='arc').length;
+  const lista=rows.filter(r=>grupo(r)===tab);
   const vis=lista.filter(r=>!filtro||etiqueta(r)[0]===filtro);
   const k=f=>({num:r=>-r.num,roas:r=>-(P(r,'gastado')>0?P(r,'vendido')/P(r,'gastado'):0),ventas:r=>-P(r,'ventas'),gasto:r=>-P(r,'gastado')})[f];
   vis.sort((a,b)=>k(orden)(a)-k(orden)(b)||b.num-a.num);
@@ -178,8 +181,8 @@ function render(){
     <div class="m"><div><span>Gastado</span><b>${usd(g)}</b></div><div><span>Vendido</span><b>${usd(v)}</b></div>
     <div><span>Ventas reales</span><b>${n}</b></div><div class="roas"><span>ROAS</span><b>${roas?dec(roas):'—'}</b></div>
     <div><span>Costo por venta</span><b>${n?usd(g/n):'—'}</b></div><div><span>Ganancia</span><b>${usd(v-g)}</b></div></div>
-    ${per!=='max'?`<div class="rmax">ROAS de todo el tiempo: ${rmax?dec(rmax):'—'} · ${r.ventas} ventas</div>`:''}${per==='max'?hoy:''}<button class="arch" data-num="${r.num}" data-a="${r.archivado?0:1}">${r.archivado?'Volver a activos':'Archivar'}</button></div></article>`;
-  }).join(''):`<div class="empty">${tab==='arc'?'No hay anuncios archivados.':'No hay anuncios con este filtro.'}</div>`;
+    ${per!=='max'?`<div class="rmax">ROAS de todo el tiempo: ${rmax?dec(rmax):'—'} · ${r.ventas} ventas</div>`:''}${per==='max'?hoy:''}<button class="arch" data-num="${r.num}" data-a="${r.archivado?0:1}">${r.archivado?'Sacar de archivados':'Archivar'}</button></div></article>`;
+  }).join(''):`<div class="empty">${tab==='arc'?'No hay anuncios archivados.':tab==='pau'?'No hay anuncios pausados.':'No hay anuncios con este filtro.'}</div>`;
 }
 const visto=JSON.parse(localStorage.getItem('pa_visto')||'{}');
 function vendioReciente(r){
@@ -223,7 +226,7 @@ document.addEventListener('click',async ev=>{
   if(a){a.disabled=true;const {error}=await sb.rpc('archivar_anuncio',{p_producto:PRODUCTO,p_num:+a.dataset.num,p_archivado:a.dataset.a==='1'});if(error){alert('No se pudo guardar. Probá de nuevo.');a.disabled=false;return;}await cargar();}
 });
 $('#ultima').onclick=()=>{const n=+$('#ultima').dataset.num, r=rows.find(x=>x.num===n); if(!r)return;
-  if(!!r.archivado!==(tab==='arc')){tab=r.archivado?'arc':'act';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));}
+  {const g=r.archivado?'arc':(r.corriendo?'act':'pau'); if(g!==tab){tab=g;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));}}
   filtro='';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f===''));render();
   const el=document.getElementById('a'+n); if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),3000);}};
 $('#orden').onchange=e=>{orden=e.target.value;render();};
