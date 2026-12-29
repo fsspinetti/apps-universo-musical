@@ -35,6 +35,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .tab,.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit}
 .tab.on{background:var(--green);color:var(--ivory);border-color:var(--green)}
+.puesto{position:absolute;left:8px;bottom:8px;background:#092321;color:#F5C451;font-weight:800;font-size:14px;padding:4px 9px;border-radius:999px}
 .chip.on{background:var(--gold);color:#fff;border-color:var(--gold)}
 .sel{margin-left:auto;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;font-family:inherit}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -123,6 +124,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
   <div class="legend hidden" id="iosAyuda" style="background:#FFF8E6;border:1px solid var(--gold);border-radius:12px;padding:10px;color:var(--ink)"><b>Para que te lleguen los avisos con el celular bloqueado (iPhone):</b> tocá el botón Compartir (el cuadrado con la flecha) → «Agregar a pantalla de inicio». Abrí el panel desde ese ícono nuevo y tocá otra vez «Activar avisos».</div>
   <div class="bar" id="chips">
     <button class="chip on" data-f="">Todos</button>
+    <button class="chip" data-f="rank">🏆 Ranking de ventas</button>
     <button class="chip" data-f="gan">Ganadores</button>
     <button class="chip" data-f="pro">Nuevos que venden</button>
     <button class="chip" data-f="fun">Funcionan</button>
@@ -161,10 +163,13 @@ function etiqueta(r){
 function render(){
   const grupo=r=>r.archivado?'arc':(r.corriendo?'act':'pau');
   $('#cAct').textContent=rows.filter(r=>grupo(r)==='act').length; $('#cPau').textContent=rows.filter(r=>grupo(r)==='pau').length; $('#cArc').textContent=rows.filter(r=>grupo(r)==='arc').length;
-  const lista=rows.filter(r=>grupo(r)===tab);
-  const vis=lista.filter(r=>!filtro||etiqueta(r)[0]===filtro);
+  const rank=filtro==='rank';
+  const lista=rank?rows.filter(r=>P(r,'ventas')>0):rows.filter(r=>grupo(r)===tab);
+  const vis=rank?lista:lista.filter(r=>!filtro||etiqueta(r)[0]===filtro);
   const k=f=>({num:r=>-r.num,roas:r=>-(P(r,'gastado')>0?P(r,'vendido')/P(r,'gastado'):0),ventas:r=>-P(r,'ventas'),gasto:r=>-P(r,'gastado')})[f];
-  vis.sort((a,b)=>k(orden)(a)-k(orden)(b)||b.num-a.num);
+  if(rank) vis.sort((a,b)=>P(b,'ventas')-P(a,'ventas')||P(b,'vendido')-P(a,'vendido')||b.num-a.num);
+  else vis.sort((a,b)=>k(orden)(a)-k(orden)(b)||b.num-a.num);
+  const puesto=n=>n===1?'🥇 1°':n===2?'🥈 2°':n===3?'🥉 3°':n+'°';
   const G=rows.reduce((s,r)=>s+P(r,'gastado'),0), V=rows.reduce((s,r)=>s+P(r,'vendido'),0);
   {const hv=rows.reduce((a,r)=>a+(Number(r.ventas_hoy)||0),0)+((window.__sinA||{}).n||0), hm=rows.reduce((a,r)=>a+(Number(r.vendido_hoy)||0),0)+((window.__sinA||{}).m||0), hg=rows.reduce((a,r)=>a+(Number(r.gastado_hoy)||0),0);
    const ant=Number($('#kHv').dataset.v||-1); $('#kHv').textContent=hv; $('#kHv').dataset.v=hv;
@@ -175,14 +180,15 @@ function render(){
     const [t,tl]=etiqueta(r), g=P(r,'gastado'), v=P(r,'vendido'), n=P(r,'ventas'), roas=g?v/g:0, rmax=r.gastado?r.vendido/r.gastado:0, vend=vendioReciente(r);
     const media=r.preview_mp4?`<video src="${esc(r.preview_mp4)}" poster="${esc(r.preview_jpg||'')}" muted loop playsinline autoplay preload="metadata"></video>`:`<div class="nov">Falta el video</div>`;
     const hoy=(r.ventas_hoy||Number(r.gastado_hoy))?`<div class="hoy">Hoy: ${usd(r.gastado_hoy)} gastado · ${r.ventas_hoy} venta${r.ventas_hoy==1?'':'s'}</div>`:'';
-    return `<article id="a${r.num}" class="card${vend?' vendio':''}"><div class="vid">${media}<span class="num">#${r.num}</span></div>
-    <div class="body"><div class="nm">${esc(r.nombre)}</div><div class="fe">Lanzado el ${fecha(r.lanzado)}</div>
+    const idx=vis.indexOf(r)+1;
+    return `<article id="a${r.num}" class="card${vend?' vendio':''}"><div class="vid">${media}<span class="num">#${r.num}</span>${rank?`<span class="puesto">${puesto(idx)}</span>`:''}</div>
+    <div class="body"><div class="nm">${esc(r.nombre)}</div><div class="fe">Lanzado el ${fecha(r.lanzado)}${rank?` · ${r.archivado?'🗂️ Archivado':r.corriendo?'🟢 Corriendo':'⏸️ Pausado'}`:''}</div>
     <span class="tag t-${t}">${tl}</span>${vend?'<span class="vbadge">¡Vendió!</span>':''}
     <div class="m"><div><span>Gastado</span><b>${usd(g)}</b></div><div><span>Vendido</span><b>${usd(v)}</b></div>
     <div><span>Ventas reales</span><b>${n}</b></div><div class="roas"><span>ROAS</span><b>${roas?dec(roas):'—'}</b></div>
     <div><span>Costo por venta</span><b>${n?usd(g/n):'—'}</b></div><div><span>Ganancia</span><b>${usd(v-g)}</b></div></div>
     ${per!=='max'?`<div class="rmax">ROAS de todo el tiempo: ${rmax?dec(rmax):'—'} · ${r.ventas} ventas</div>`:''}${per==='max'?hoy:''}<button class="arch" data-num="${r.num}" data-a="${r.archivado?0:1}">${r.archivado?'Sacar de archivados':'Archivar'}</button></div></article>`;
-  }).join(''):`<div class="empty">${tab==='arc'?'No hay anuncios archivados.':tab==='pau'?'No hay anuncios pausados.':'No hay anuncios con este filtro.'}</div>`;
+  }).join(''):`<div class="empty">${rank?'Todavía no hay ventas en este período.':tab==='arc'?'No hay anuncios archivados.':tab==='pau'?'No hay anuncios pausados.':'No hay anuncios con este filtro.'}</div>`;
 }
 const visto=JSON.parse(localStorage.getItem('pa_visto')||'{}');
 function vendioReciente(r){
