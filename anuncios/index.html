@@ -211,7 +211,7 @@ function render(){
   const grupo=r=>r.archivado?'arc':(r.corriendo?'act':'pau');
   $('#cAct').textContent=rows.filter(r=>grupo(r)==='act').length; $('#cPau').textContent=rows.filter(r=>grupo(r)==='pau').length; $('#cArc').textContent=rows.filter(r=>grupo(r)==='arc').length;
   const rank=filtro==='rank';
-  const lista=rank?rows.filter(r=>P(r,'ventas')>0):rows.filter(r=>grupo(r)===tab);
+  const lista=rows.filter(r=>grupo(r)===tab&&(!rank||P(r,'ventas')>0));
   const vis=rank?lista:lista.filter(r=>!filtro||etiqueta(r)[0]===filtro);
   const k=f=>({num:r=>-r.num,roas:r=>-(P(r,'gastado')>0?P(r,'vendido')/P(r,'gastado'):0),ventas:r=>-P(r,'ventas'),gasto:r=>-P(r,'gastado')})[f];
   if(rank) vis.sort((a,b)=>P(b,'ventas')-P(a,'ventas')||P(b,'vendido')-P(a,'vendido')||b.num-a.num);
