@@ -64,6 +64,30 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .aviso{border:1px solid var(--gold);color:var(--accent-text,#8A6118);background:#FFF8E6;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit}
 .card.flash{outline:3px solid #2FB36D;outline-offset:3px}
 .rmax{font-size:11px;color:var(--muted);margin-top:4px}
+
+.tst{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.tst .fila{display:flex;gap:8px;flex-wrap:wrap}
+.btn-tst{flex:1;min-width:150px;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.btn-tst.prim{background:var(--gold);color:#fff}
+.btn-tst.sec{background:var(--ivory);color:var(--ink);border:1px solid var(--line)}
+.tform label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+.tform input[type=text],.tform textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+.tform textarea{min-height:140px;resize:vertical}
+.tform .ayuda{font-size:12px;color:var(--muted);margin-top:3px}
+.vsel{border:2px dashed var(--gold);border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:#FFF8E6;color:#8A6118;font-weight:700}
+.vsel video{width:100%;max-height:320px;border-radius:10px;margin-top:8px;background:#000}
+.barra{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px}.barra i{display:block;height:100%;width:0;background:#2FB36D;transition:width .3s}
+.tmsg{font-size:14px;margin-top:8px}.tmsg.err{color:#B3261E}.tmsg.ok{color:#1E7A4F;font-weight:700}
+.titem{border-top:1px solid var(--line);padding:12px 0}
+.titem:first-child{border-top:0}
+.titem h4{margin:0 0 2px;font-size:16px}
+.titem .meta{font-size:12px;color:var(--muted)}
+.titem pre{white-space:pre-wrap;font-family:inherit;font-size:14px;background:var(--ivory);border-radius:10px;padding:10px;margin:6px 0}
+.est{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px}
+.est.nuevo{background:#FFF1CC;color:#8A6118}.est.subido{background:#E2F3EA;color:#1E7A4F}.est.descartado{background:#EEE;color:#666}
+.titem .acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.titem .acc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+.titem video{width:100%;max-height:360px;border-radius:10px;background:#000;margin-top:6px}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
 .gate{max-width:380px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
 .gate h2{margin:0 0 6px;font-size:18px}.gate p{color:var(--muted);font-size:14px;margin:0 0 14px}
@@ -98,6 +122,29 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 </form>
 
 <main id="app" class="hidden">
+  <section class="tst" id="tst">
+    <div class="fila">
+      <button class="btn-tst prim" id="tNuevo">🎬 Cargar nuevo testeo</button>
+      <button class="btn-tst sec" id="tVer">📥 Testeos cargados <span id="tCuenta"></span></button>
+    </div>
+    <form class="tform hidden" id="tForm">
+      <label>1. El video del anuncio</label>
+      <div class="vsel" id="tVsel">📱 Tocá acá para elegir el video de tu galería<div class="ayuda" id="tVinfo"></div></div>
+      <input type="file" id="tVideo" accept="video/*" class="hidden">
+      <label for="tTexto">2. Texto principal (el copy)</label>
+      <textarea id="tTexto" placeholder="Pegá o escribí el texto principal del anuncio"></textarea>
+      <label for="tTitulo">3. Título</label>
+      <input type="text" id="tTitulo" maxlength="120" placeholder="Ej.: 🎤 Agudos sin gritar">
+      <label for="tDesc">4. Descripción</label>
+      <input type="text" id="tDesc" maxlength="200" placeholder="Cortita, va debajo del título">
+      <label for="tNotas">Notas para Fran (opcional)</label>
+      <input type="text" id="tNotas" maxlength="300" placeholder="Ej.: este es para probar en México">
+      <div class="barra hidden" id="tBarra"><i></i></div>
+      <div class="tmsg" id="tMsg"></div>
+      <div class="fila" style="margin-top:12px"><button class="btn-tst prim" id="tGuardar" type="submit">Guardar testeo</button><button class="btn-tst sec" id="tCancelar" type="button">Cancelar</button></div>
+    </form>
+    <div class="hidden" id="tLista" style="margin-top:10px"></div>
+  </section>
   <div class="hoyk" id="hoyk"><div class="ico">💰</div><div class="num" id="kHv">—</div><div class="tx"><span class="t1">Ventas de hoy</span><span class="t2" id="kHm">—</span></div></div>
   <div class="kpis">
     <div class="kpi"><b id="kG">—</b><span>Gastado</span></div>
@@ -277,10 +324,67 @@ $('#gCode').onsubmit=async ev=>{ev.preventDefault();
   entrar();
 };
 $('#code').addEventListener('input',e=>{if(e.target.value.replace(/\D/g,'').length===6)$('#gCode').requestSubmit();});
+
+// ===== Testeos nuevos que carga Mauri (hecho por Claude, 28/12/2026) =====
+const PARTE=45*1024*1024;
+let tFile=null, tItems=[];
+const fBytes=b=>b>=1048576?(b/1048576).toLocaleString('es-AR',{maximumFractionDigits:1})+' MB':Math.round(b/1024)+' KB';
+const fFecha=d=>new Date(d).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function tReset(){tFile=null;$('#tForm').reset();$('#tVinfo').textContent='';const v=$('#tVsel video');if(v)v.remove();$('#tBarra').classList.add('hidden');$('#tBarra i').style.width='0';$('#tMsg').textContent='';$('#tMsg').className='tmsg';$('#tGuardar').disabled=false;}
+$('#tNuevo').onclick=()=>{tReset();$('#tForm').classList.toggle('hidden');$('#tLista').classList.add('hidden');if(!$('#tForm').classList.contains('hidden'))$('#tForm').scrollIntoView({behavior:'smooth',block:'start'});};
+$('#tCancelar').onclick=()=>{tReset();$('#tForm').classList.add('hidden');};
+$('#tVsel').onclick=()=>$('#tVideo').click();
+$('#tVideo').onchange=e=>{const f=e.target.files[0];if(!f)return;tFile=f;$('#tVinfo').textContent=`${f.name} · ${fBytes(f.size)}`;
+  let v=$('#tVsel video');if(!v){v=document.createElement('video');v.controls=true;v.playsInline=true;v.muted=true;$('#tVsel').appendChild(v);}v.src=URL.createObjectURL(f);};
+$('#tForm').onsubmit=async e=>{e.preventDefault();const m=$('#tMsg');m.className='tmsg';
+  const texto=$('#tTexto').value.trim(), titulo=$('#tTitulo').value.trim(), desc=$('#tDesc').value.trim(), notas=$('#tNotas').value.trim();
+  if(!tFile){m.textContent='Falta elegir el video.';m.classList.add('err');return;}
+  if(!texto||!titulo){m.textContent='Faltan el texto principal y el título.';m.classList.add('err');return;}
+  $('#tGuardar').disabled=true;$('#tBarra').classList.remove('hidden');
+  const id=crypto.randomUUID(), n=Math.max(1,Math.ceil(tFile.size/PARTE));
+  const tipo=['video/mp4','video/quicktime','video/x-m4v','video/webm','video/3gpp'].includes(tFile.type)?tFile.type:'video/mp4';
+  try{
+    for(let i=0;i<n;i++){
+      m.textContent=n>1?`Subiendo el video… parte ${i+1} de ${n}. No cierres la app.`:'Subiendo el video… No cierres la app.';
+      const trozo=tFile.slice(i*PARTE,Math.min(tFile.size,(i+1)*PARTE),tipo);
+      let ok=false,err;
+      for(let k=0;k<3&&!ok;k++){const r=await sb.storage.from('testeos').upload(`${id}/parte-${String(i).padStart(3,'0')}`,trozo,{contentType:tipo,upsert:true});ok=!r.error;err=r.error;}
+      if(!ok) throw err;
+      $('#tBarra i').style.width=Math.round((i+1)/n*100)+'%';
+    }
+    const {error}=await sb.from('testeos_nuevos').insert({id,producto:PRODUCTO,cargado_por:userEmail||null,video_path:id,video_nombre:tFile.name,video_bytes:tFile.size,video_tipo:tipo,partes:n,texto,titulo,descripcion:desc||null,notas:notas||null});
+    if(error) throw error;
+    tReset();$('#tForm').classList.add('hidden');
+    m.textContent='';await tCargar();$('#tLista').classList.remove('hidden');
+    const ok=document.createElement('div');ok.className='tmsg ok';ok.textContent='✅ ¡Listo! El testeo quedó guardado y a Fran le llegó el aviso.';$('#tLista').prepend(ok);
+  }catch(x){$('#tGuardar').disabled=false;m.textContent='No se pudo subir: '+((x&&x.message)||x)+'. Probá de nuevo con buena conexión (wifi).';m.classList.add('err');}
+};
+async function tCargar(){
+  const {data,error}=await sb.from('testeos_nuevos').select('*').eq('producto',PRODUCTO).order('creado',{ascending:false}).limit(50);
+  if(error){$('#tLista').innerHTML='<div class="tmsg err">No se pudieron cargar los testeos.</div>';return;}
+  tItems=data||[];const nuevos=tItems.filter(t=>t.estado==='nuevo').length;
+  $('#tCuenta').textContent=nuevos?`(${nuevos} nuevo${nuevos>1?'s':''})`:'';
+  $('#tLista').innerHTML=tItems.length?tItems.map(t=>`<div class="titem" data-id="${t.id}">
+    <h4>${esc(t.titulo)}<span class="est ${t.estado}">${t.estado==='nuevo'?'Nuevo, sin subir':t.estado==='subido'?'Subido a Meta'+(t.num?' · #'+t.num:''):'Descartado'}</span></h4>
+    <div class="meta">${fFecha(t.creado)} · ${esc(String(t.cargado_por||'').includes('elprofemauri')?'Mauri':(t.cargado_por||''))} · ${esc(t.video_nombre||'video')} (${fBytes(t.video_bytes||0)})</div>
+    <div class="meta" style="margin-top:6px"><b>Texto principal</b></div><pre>${esc(t.texto)}</pre>
+    <div class="meta"><b>Título:</b> ${esc(t.titulo)}${t.descripcion?` · <b>Descripción:</b> ${esc(t.descripcion)}`:''}</div>
+    ${t.notas?`<div class="meta"><b>Notas:</b> ${esc(t.notas)}</div>`:''}
+    <div class="acc"><button data-a="ver">▶️ Ver video</button>${t.estado!=='subido'?'<button data-a="subido">✅ Marcar subido</button>':''}${t.estado==='nuevo'?'<button data-a="descartado">🗑️ Descartar</button>':''}${t.estado!=='nuevo'?'<button data-a="nuevo">↩️ Volver a nuevo</button>':''}</div>
+  </div>`).join(''):'<div class="empty">Todavía no hay testeos cargados. Tocá «Cargar nuevo testeo».</div>';
+}
+$('#tVer').onclick=async()=>{$('#tForm').classList.add('hidden');const l=$('#tLista');l.classList.toggle('hidden');if(!l.classList.contains('hidden')){l.innerHTML='<div class="meta">Cargando…</div>';await tCargar();}};
+$('#tLista').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const it=b.closest('.titem'),t=tItems.find(x=>x.id===it.dataset.id);if(!t)return;
+  if(b.dataset.a==='ver'){b.disabled=true;b.textContent='Cargando video…';
+    try{const partes=[];for(let i=0;i<t.partes;i++){const {data,error}=await sb.storage.from('testeos').download(`${t.video_path}/parte-${String(i).padStart(3,'0')}`);if(error)throw error;partes.push(data);}
+      const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=URL.createObjectURL(new Blob(partes,{type:t.video_tipo||'video/mp4'}));b.replaceWith(v);v.play().catch(()=>{});}
+    catch(x){b.disabled=false;b.textContent='▶️ Ver video';alert('No se pudo cargar el video.');}
+    return;}
+  b.disabled=true;const {error}=await sb.from('testeos_nuevos').update({estado:b.dataset.a}).eq('id',t.id);if(error){alert('No se pudo guardar.');b.disabled=false;return;}await tCargar();});
 async function entrar(){
   const {data:ok}=await sb.rpc('es_panel');
   if(!ok){show('gEmail');$('#m1').textContent='Este correo no tiene acceso al panel.';$('#m1').classList.add('err');return;}
-  show('app');await cargar();setInterval(cargar,30000);
+  show('app');await cargar();setInterval(cargar,30000);tCargar();setInterval(tCargar,60000);
 }
 sb.auth.getSession().then(({data})=>{if(data.session)entrar();else show('gEmail');});
 })();
