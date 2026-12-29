@@ -382,6 +382,7 @@ $('#tLista').addEventListener('click',async ev=>{const b=ev.target.closest('butt
     return;}
   b.disabled=true;const {error}=await sb.from('testeos_nuevos').update({estado:b.dataset.a}).eq('id',t.id);if(error){alert('No se pudo guardar.');b.disabled=false;return;}await tCargar();});
 async function entrar(){
+  try{const {data:u}=await sb.auth.getUser();if(u&&u.user&&u.user.email)userEmail=u.user.email.toLowerCase();}catch(e){}
   const {data:ok}=await sb.rpc('es_panel');
   if(!ok){show('gEmail');$('#m1').textContent='Este correo no tiene acceso al panel.';$('#m1').classList.add('err');return;}
   show('app');await cargar();setInterval(cargar,30000);tCargar();setInterval(tCargar,60000);
