@@ -199,7 +199,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
     <button class="chip" data-f="apa">Para apagar</button>
   </div>
   <div class="grid" id="grid"></div>
-  <p class="legend">Ventas reales = compras en Impultienda con el anuncio identificado. Vendido incluye extras y PRE Show. En 🧪 Testeo y 🆕 Testeo nuevo los números son <b>solo de las campañas de testeo</b>; en 🚀 CBO, <b>solo de esa CBO</b> (aunque sea el mismo anuncio o el mismo post). En Pausados y Archivados se suma todo. Arriba de todo se suma todo (testeo + CBO + ventas sin anuncio). 🆕 Testeo nuevo = anuncios nuevos con menos de 48 horas corriendo; después pasan solos a 🧪 Testeo. 🗓️ Programados = cargados en Meta que todavía no arrancaron. Etiquetas (siempre con todo el tiempo y todas las campañas): Ganador = 5 ventas o más y ROAS 4 o más · Nuevo que vende = lanzado hace 3 días o menos y ya vendió · Funciona = ROAS 3 o más · Para apagar = 20 USD o más sin ventas · Regular = el resto. Los números por día se actualizan cada hora; la tarjeta «Ventas de hoy» y el borde verde, al instante.</p>
+  <p class="legend">Ventas reales = compras en Impultienda con el anuncio identificado. Vendido incluye extras y PRE Show. En 🧪 Testeo y 🆕 Testeo nuevo los números son <b>solo de las campañas de testeo</b>; en 🚀 CBO, <b>solo de esa CBO</b> (aunque sea el mismo anuncio o el mismo post). En Pausados y Archivados se suma todo. Arriba de todo se suma todo (testeo + CBO + ventas sin anuncio). 🆕 Testeo nuevo = anuncios nuevos con menos de 48 horas corriendo; después pasan solos a 🧪 Testeo. 🗓️ Programados = cargados en Meta que todavía no arrancaron. Etiquetas (siempre con todo el tiempo y todas las campañas): Ganador = 5 ventas o más y ROAS 4 o más · Nuevo que vende = lanzado hace 3 días o menos y ya vendió · Funciona = ROAS 3 o más · Para apagar = 20 USD o más sin ventas · Regular = el resto. Las ventas entran al instante y el gasto de Meta se actualiza cada 15 minutos.</p>
 </main>
 
 <script src="/comun/supabase.js"></script>
@@ -252,6 +252,13 @@ function etiqueta(r){
   return ['flo','Regular'];
 }
 function etTxt(r){return r.archivado?'🗂️ Archivado':r.corriendo?'🟢 Corriendo':'⏸️ Pausado';}
+function badgeTxt(r){
+  const h=hoyAR(), hoyF=f=>{let n=0;for(const d of dia){if(d.fecha===h&&d.num===r.num&&f(d))n+=d.ventas||0;}return n;};
+  const ts=hoyF(esTesteo), cb=hoyF(esCbo);
+  if(tab==='tst'||tab==='new'||tab==='prog'){ if(!ts&&cb) return '¡Vendió en CBO!'; }
+  else if(tab==='cbo'){ if(ts&&!cb) return '¡Vendió en el testeo!'; }
+  return '¡Vendió!';
+}
 function tarjeta(r,m,rank,idx,extra){
   const [t,tl]=etiqueta(r), g=m.g, v=m.v, n=m.n, roas=g?v/g:0, rmax=r.gastado?r.vendido/r.gastado:0, vend=vendioReciente(r);
   const media=r.preview_mp4?`<video src="${esc(r.preview_mp4)}" poster="${esc(r.preview_jpg||'')}" muted loop playsinline autoplay preload="metadata"></video>`:`<div class="nov">Falta el video</div>`;
@@ -259,7 +266,7 @@ function tarjeta(r,m,rank,idx,extra){
   const puesto=k=>k===1?'🥇 1°':k===2?'🥈 2°':k===3?'🥉 3°':k+'°';
   return `<article id="a${r.num}" class="card${vend?' vendio':''}"><div class="vid">${media}<span class="num">#${r.num}</span>${rank?`<span class="puesto">${puesto(idx)}</span>`:''}</div>
   <div class="body"><div class="nm">${esc(r.nombre)}</div><div class="fe">Lanzado el ${fecha(r.lanzado)}${rank?` · ${etTxt(r)}`:''}</div>
-  <span class="tag t-${t}">${tl}</span>${vend?'<span class="vbadge">¡Vendió!</span>':''}
+  <span class="tag t-${t}">${tl}</span>${vend?`<span class="vbadge">${badgeTxt(r)}</span>`:''}
   <div class="m"><div><span>Gastado</span><b>${usd(g)}</b></div><div><span>Vendido</span><b>${usd(v)}</b></div>
   <div><span>Ventas reales</span><b>${n}</b></div><div class="roas"><span>ROAS</span><b>${roas?dec(roas):'—'}</b></div>
   <div><span>Costo por venta</span><b>${n?usd(g/n):'—'}</b></div><div><span>Ganancia</span><b>${usd(v-g)}</b></div></div>
