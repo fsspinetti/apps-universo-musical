@@ -745,7 +745,7 @@ const driveUrl = l => 'https://drive.google.com/file/d/' + encodeURIComponent(l.
 /* Videoteca (media.universomusical.online, 04/12/2026): si la clase tiene «vt», se ve con el reproductor propio.
    Drive queda de respaldo: si insertar.js no carga, o con ?drive=1 en la dirección, se usa el visor de Drive como antes. */
 const VT_ORIGEN = 'https://media.universomusical.online';
-const usaVideoteca = l => !!(l && l.vt && (l.tipo || 'video') === 'video' && window.Videoteca && !/[?&]drive=1\b/.test(location.search));
+const usaVideoteca = l => !!(l && l.vt && (l.tipo || 'video') === 'video' && (!l.drive || (window.Videoteca && !/[?&]drive=1\b/.test(location.search))));
 const vtUrl = l => VT_ORIGEN + '/e/' + encodeURIComponent(l.vt);
 /* En el celular, Drive dibuja su reproductor para una pantalla alta: en la cajita 16:9 le quedaban
    cortados los controles. Ahí el video se ajusta para que entren (fitFrame) y tiene botón de pantalla completa. */
@@ -978,9 +978,17 @@ $('#player').addEventListener('contextmenu', e => e.preventDefault());
 try{ const q = new URLSearchParams(location.search).get('correo'); if(q){ $('#email').value = q.trim().toLowerCase(); history.replaceState(null, '', location.pathname + location.hash); } }catch(e){}
 if(!window.supabase){ showGate('gEmail', 'No pudimos cargar el aula. Revisá tu conexión y recargá la página.', true); return; }
 sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
-if(window.Videoteca) Videoteca.conectar({ supabase: sb,
+/* Si insertar.js no cargó (mala señal, bloqueador), se reintenta hasta 4 veces y se recarga la clase (30/12/2026). */
+let vtConectada = false;
+function conectarVT(){ if(vtConectada || !window.Videoteca) return; vtConectada = true; Videoteca.conectar({ supabase: sb,
   alTerminar: () => { if(cur.l && !done.has(cur.l)) toggleDone(cur.l); },
-  alPantalla: (v, on) => setFs(on) });
+  alPantalla: (v, on) => setFs(on) });}
+conectarVT();
+if(!window.Videoteca){ let intentos = 0; (function cargarVT(){
+  const sc = document.createElement('script'); sc.src = VT_ORIGEN + '/insertar.js?r=' + Date.now();
+  sc.onload = () => { conectarVT(); try{ const f = $('#frame'); if(cur && cur.l){ f.dataset.id = ''; const l = (IDX[cur.l] && IDX[cur.l].l) || null; if(l) setFrame(l); else $('#reloadBtn').click(); } }catch(e){} };
+  sc.onerror = () => { if(++intentos < 4) setTimeout(cargarVT, 2000 * intentos); };
+  document.head.appendChild(sc); })(); }
 sb.auth.onAuthStateChange((ev, session) => {
   if(ev === 'SIGNED_IN' && session && !started) boot(session.user.email);
   if(ev === 'SIGNED_OUT'){ started = false; }
